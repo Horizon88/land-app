@@ -1,0 +1,60 @@
+[
+  {
+    "site": "Caribou-3659",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_2023BlaineCaribou_C25/TIFF/USGS_1M_12_x46y472_ID_2023BlaineCaribou_C25.tif",
+    "before": {
+      "utc": "2027-01-02T10:06:17.847747+00:00",
+      "free": 16339087360
+    },
+    "epsg": 26912,
+    "res": [
+      1.0,
+      1.0
+    ],
+    "source_nodata": -999999.0,
+    "fetched": {
+      "utc": "2027-01-02T10:06:21.769872+00:00",
+      "free": 16306503680
+    },
+    "valid": 976488,
+    "shift_m": 0.0,
+    "used_cells": 976488,
+    "used": {
+      "utc": "2027-01-02T10:06:21.869334+00:00",
+      "free": 16306503680
+    },
+    "deleted": {
+      "utc": "2027-01-02T10:06:21.880147+00:00",
+      "free": 16339136512
+    }
+  },
+  {
+    "site": "Bear Lake-5702",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_Franklin_Bear_2017/TIFF/USGS_one_meter_x47y470_ID_Franklin_Bear_2017.tif",
+    "before": {
+      "utc": "2027-01-02T10:06:21.913084+00:00",
+      "free": 16335257600
+    },
+    "epsg": 26912,
+    "res": [
+      1.0,
+      1.0
+    ],
+    "source_nodata": -999999.0,
+    "fetched": {
+      "utc": "2027-01-02T10:06:27.156030+00:00",
+      "free": 16273547264
+    },
+    "valid": 3048516,
+    "shift_m": 0.0,
+    "used_cells": 3048516,
+    "used": {
+      "utc": "2027-01-02T10:06:27.289089+00:00",
+      "free": 16273547264
+    },
+    "deleted": {
+      "utc": "2027-01-02T10:06:27.304749+00:00",
+      "free": 16333082624
+    }
+  }
+]

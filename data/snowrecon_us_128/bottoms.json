@@ -1,0 +1,5483 @@
+{
+  "distinct": 1372,
+  "selected": 40,
+  "unselected": 1332,
+  "blocked": {
+    "count": 1073,
+    "reason": "below_cut count only in #651. Coordinates, coverage and fit unknown."
+  },
+  "ranked": [
+    {
+      "rank": 1,
+      "county": "Bannock",
+      "window": "-1121_422",
+      "bottom": [
+        -1309295,
+        2255315
+      ],
+      "top": [
+        -1310225,
+        2255035
+      ],
+      "drop_m": 464.52754652546287,
+      "median_estimate_m": 353.8363668362233,
+      "p90_estimate_m": 432.32807561968343,
+      "upper_estimate_m": 6.887238897269981,
+      "high_estimate_m": 2204.8624122685983,
+      "status": "block review",
+      "upper_margin_m": -43.11276110273002,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Bannock-9591": "floor_near_miss",
+        "Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9591": "floor_near_miss",
+        "Bannock-9589+Bannock-9592": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9492+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9589+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9591": "floor_near_miss"
+      }
+    },
+    {
+      "rank": 2,
+      "county": "Bannock",
+      "window": "-1121_422",
+      "bottom": [
+        -1309195,
+        2255585
+      ],
+      "top": [
+        -1310185,
+        2255295
+      ],
+      "drop_m": 458.93726200638616,
+      "median_estimate_m": 349.5781781053157,
+      "p90_estimate_m": 427.12529062581984,
+      "upper_estimate_m": 21.31415977393408,
+      "high_estimate_m": 2199.2162769932324,
+      "status": "block review",
+      "upper_margin_m": -28.68584022606592,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Bannock-9591": "floor_near_miss",
+        "Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9591": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9492+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9589+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9591": "floor_near_miss",
+        "Bannock-9479": "floor_near_miss",
+        "Bannock-9481": "floor_near_miss",
+        "Bannock-9478+Bannock-9479": "floor_near_miss",
+        "Bannock-9479+Bannock-9492": "floor_near_miss",
+        "Bannock-9481+Bannock-9482": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9492": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9483": "floor_near_miss"
+      }
+    },
+    {
+      "rank": 3,
+      "county": "Bannock",
+      "window": "-1121_423",
+      "bottom": [
+        -1309105,
+        2256225
+      ],
+      "top": [
+        -1309995,
+        2256085
+      ],
+      "drop_m": 377.56311006703777,
+      "median_estimate_m": 287.59448199953573,
+      "p90_estimate_m": 351.3917183624281,
+      "upper_estimate_m": 44.68337977391707,
+      "high_estimate_m": 2125.8365012118857,
+      "status": "block review",
+      "upper_margin_m": -5.316620226082932,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9492+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9589+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9591": "floor_near_miss",
+        "Bannock-9479": "floor_near_miss",
+        "Bannock-9478+Bannock-9479": "floor_near_miss",
+        "Bannock-9479+Bannock-9492": "floor_near_miss",
+        "Bannock-9481+Bannock-9482": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9492": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9483": "floor_near_miss",
+        "Bannock-9478": "floor_near_miss",
+        "Bannock-9482": "floor_near_miss",
+        "Bannock-9483": "floor_near_miss",
+        "Bannock-9480+Bannock-9483": "floor_near_miss",
+        "Bannock-9482+Bannock-9483": "floor_near_miss",
+        "Bannock-9480+Bannock-9482+Bannock-9483": "floor_near_miss"
+      }
+    },
+    {
+      "rank": 4,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1256945,
+        2285325
+      ],
+      "top": [
+        -1256885,
+        2284615
+      ],
+      "drop_m": 335.4051850014323,
+      "median_estimate_m": 255.482270032468,
+      "p90_estimate_m": 312.15603739569565,
+      "upper_estimate_m": 4.677949487766455,
+      "high_estimate_m": 2275.9766807062038,
+      "status": "block review",
+      "upper_margin_m": -45.322050512233545,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Caribou-6486": "estimated vertical short",
+        "Caribou-6489": "estimated vertical short"
+      }
+    },
+    {
+      "rank": 5,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297545,
+        2281355
+      ],
+      "top": [
+        -1296785,
+        2281495
+      ],
+      "drop_m": 333.7388105079026,
+      "median_estimate_m": 254.2129720091552,
+      "p90_estimate_m": 310.6051703191617,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2406.5341528874105,
+      "status": "block review",
+      "upper_margin_m": -50.0,
+      "original_trace": "floor_near_miss",
+      "layouts": {
+        "Bannock-6907": "floor_near_miss",
+        "Bannock-6908": "floor_near_miss",
+        "Bannock-6907+Bannock-6908": "floor_near_miss",
+        "Bannock-6907+Bannock-6951": "floor_near_miss",
+        "Bannock-6908+Bannock-6951": "floor_near_miss",
+        "Bannock-6907+Bannock-6908+Bannock-6951": "floor_near_miss"
+      }
+    },
+    {
+      "rank": 6,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1254565,
+        2281485
+      ],
+      "top": [
+        -1254065,
+        2282065
+      ],
+      "drop_m": 331.6686279329949,
+      "median_estimate_m": 252.63608838519806,
+      "p90_estimate_m": 308.67848576517656,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2264.604298942242,
+      "status": "block review",
+      "upper_margin_m": -50.0,
+      "original_trace": "upper rise below 50 m",
+      "layouts": {
+        "Caribou-3659": "native measured"
+      }
+    },
+    {
+      "rank": 7,
+      "county": "Bannock",
+      "window": "-1121_422",
+      "bottom": [
+        -1309695,
+        2254355
+      ],
+      "top": [
+        -1310255,
+        2254875
+      ],
+      "drop_m": 327.1875110755532,
+      "median_estimate_m": 249.22276635496445,
+      "p90_estimate_m": 304.50798469996465,
+      "upper_estimate_m": 22.925196330834297,
+      "high_estimate_m": 2202.7079268702637,
+      "status": "block review",
+      "upper_margin_m": -27.074803669165703,
+      "original_trace": "floor_near_miss",
+      "layouts": {
+        "Bannock-9591": "floor_near_miss",
+        "Bannock-9481+Bannock-9591": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9591": "floor_near_miss"
+      }
+    },
+    {
+      "rank": 8,
+      "county": "Bannock",
+      "window": "-1121_422",
+      "bottom": [
+        -1309065,
+        2254965
+      ],
+      "top": [
+        -1309765,
+        2255015
+      ],
+      "drop_m": 321.12263535498573,
+      "median_estimate_m": 244.60307564699653,
+      "p90_estimate_m": 298.86350555387867,
+      "upper_estimate_m": 123.58813465143703,
+      "high_estimate_m": 2133.4358587922957,
+      "status": "block review",
+      "upper_margin_m": 73.58813465143703,
+      "original_trace": "ownership_unverified",
+      "layouts": {
+        "Bannock-9591": "floor_near_miss",
+        "Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9591": "floor_near_miss",
+        "Bannock-9589+Bannock-9592": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9492+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9589+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9591": "floor_near_miss",
+        "Bannock-238": "ownership_unverified"
+      }
+    },
+    {
+      "rank": 9,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297415,
+        2283655
+      ],
+      "top": [
+        -1296725,
+        2283705
+      ],
+      "drop_m": 319.67547015689684,
+      "median_estimate_m": 243.50075205018584,
+      "p90_estimate_m": 297.5166529293718,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2283.040949987893,
+      "status": "block review",
+      "upper_margin_m": -50.0,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Bannock-6900": "floor_near_miss",
+        "Bannock-6902": "floor_near_miss",
+        "Bannock-6900+Bannock-6909": "floor_near_miss",
+        "Bannock-6901+Bannock-6902": "floor_near_miss"
+      }
+    },
+    {
+      "rank": 10,
+      "county": "Bannock",
+      "window": "-1123_423",
+      "bottom": [
+        -1321165,
+        2265395
+      ],
+      "top": [
+        -1321765,
+        2265935
+      ],
+      "drop_m": 313.0198588435851,
+      "median_estimate_m": 238.4310907485235,
+      "p90_estimate_m": 291.3223859743142,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1936.3405384289545,
+      "status": "block review",
+      "upper_margin_m": -50.0,
+      "original_trace": "empty or multipart",
+      "layouts": {
+        "Bannock-9376": "floor_near_miss",
+        "Bannock-9378": "floor_near_miss",
+        "Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9377": "floor_near_miss",
+        "Bannock-9376+Bannock-9378": "floor_near_miss",
+        "Bannock-9376+Bannock-9393": "empty or multipart",
+        "Bannock-9378+Bannock-9385": "floor_near_miss",
+        "Bannock-9385+Bannock-9393": "empty or multipart",
+        "Bannock-9389+Bannock-9393": "empty or multipart",
+        "Bannock-9390+Bannock-9393": "empty or multipart",
+        "Bannock-9392+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9377+Bannock-9378": "floor_near_miss",
+        "Bannock-9376+Bannock-9377+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9378+Bannock-9385": "floor_near_miss",
+        "Bannock-9376+Bannock-9378+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9385+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9389+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9390+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9392+Bannock-9393": "empty or multipart",
+        "Bannock-9378+Bannock-9385+Bannock-9393": "empty or multipart",
+        "Bannock-9385+Bannock-9389+Bannock-9393": "empty or multipart",
+        "Bannock-9385+Bannock-9390+Bannock-9393": "empty or multipart",
+        "Bannock-9385+Bannock-9392+Bannock-9393": "empty or multipart",
+        "Bannock-9389+Bannock-9390+Bannock-9393": "empty or multipart",
+        "Bannock-9389+Bannock-9392+Bannock-9393": "empty or multipart",
+        "Bannock-9390+Bannock-9392+Bannock-9393": "empty or multipart"
+      }
+    },
+    {
+      "rank": 11,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288315,
+        2218855
+      ],
+      "top": [
+        -1287525,
+        2218705
+      ],
+      "drop_m": 306.4043962591968,
+      "median_estimate_m": 233.39201122932297,
+      "p90_estimate_m": 285.1654847747298,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2123.531278812404,
+      "status": "block review",
+      "upper_margin_m": -50.0,
+      "original_trace": "upper rise below 50 m",
+      "layouts": {
+        "Franklin-10075": "10 m gap"
+      }
+    },
+    {
+      "rank": 12,
+      "county": "Bannock",
+      "window": "-1123_423",
+      "bottom": [
+        -1320975,
+        2265865
+      ],
+      "top": [
+        -1321785,
+        2265965
+      ],
+      "drop_m": 306.01437074858677,
+      "median_estimate_m": 233.09492398298002,
+      "p90_estimate_m": 284.8024945070786,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1936.3405384289545,
+      "status": "block review",
+      "upper_margin_m": -50.0,
+      "original_trace": "floor_near_miss",
+      "layouts": {
+        "Bannock-9376": "floor_near_miss",
+        "Bannock-9378": "floor_near_miss",
+        "Bannock-9376+Bannock-9377": "floor_near_miss",
+        "Bannock-9376+Bannock-9378": "floor_near_miss",
+        "Bannock-9376+Bannock-9393": "empty or multipart",
+        "Bannock-9378+Bannock-9385": "floor_near_miss",
+        "Bannock-9376+Bannock-9377+Bannock-9378": "floor_near_miss",
+        "Bannock-9376+Bannock-9377+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9378+Bannock-9385": "floor_near_miss",
+        "Bannock-9376+Bannock-9378+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9385+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9389+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9390+Bannock-9393": "empty or multipart",
+        "Bannock-9376+Bannock-9392+Bannock-9393": "empty or multipart",
+        "Bannock-9378+Bannock-9385+Bannock-9393": "empty or multipart"
+      }
+    },
+    {
+      "rank": 13,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1289125,
+        2222475
+      ],
+      "top": [
+        -1289315,
+        2223205
+      ],
+      "drop_m": 305.4777734058939,
+      "median_estimate_m": 232.6861911626929,
+      "p90_estimate_m": 284.3030922686447,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 14,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1296275,
+        2281015
+      ],
+      "top": [
+        -1296005,
+        2281615
+      ],
+      "drop_m": 302.95314696522064,
+      "median_estimate_m": 230.76315203601857,
+      "p90_estimate_m": 281.95346435331714,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2525.523354620796,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 15,
+      "county": "Franklin",
+      "window": "-1121_422",
+      "bottom": [
+        -1309115,
+        2248615
+      ],
+      "top": [
+        -1309695,
+        2248885
+      ],
+      "drop_m": 301.61623806698526,
+      "median_estimate_m": 229.74481202393343,
+      "p90_estimate_m": 280.7092254366456,
+      "upper_estimate_m": 118.97464823853079,
+      "high_estimate_m": 2139.71723646532,
+      "status": "block review",
+      "upper_margin_m": 68.97464823853079,
+      "original_trace": "upper high short",
+      "layouts": {
+        "Franklin-701": "estimated vertical short",
+        "Franklin-702": "estimated vertical short",
+        "Franklin-1375+Franklin-702": "centroid_only addition excluded",
+        "Franklin-2411+Franklin-702": "estimated vertical short",
+        "Franklin-5411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-701+Franklin-702": "estimated vertical short",
+        "Franklin-1375+Franklin-2411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-1375+Franklin-5411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-1375+Franklin-701+Franklin-702": "centroid_only addition excluded",
+        "Franklin-2411+Franklin-5411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-2411+Franklin-701+Franklin-702": "centroid_only addition excluded",
+        "Franklin-5411+Franklin-701+Franklin-702": "centroid_only addition excluded"
+      }
+    },
+    {
+      "rank": 16,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1281515,
+        2241065
+      ],
+      "top": [
+        -1280815,
+        2240785
+      ],
+      "drop_m": 299.4306567827616,
+      "median_estimate_m": 228.08002777847952,
+      "p90_estimate_m": 278.675141219711,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2089.349718368049,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 17,
+      "county": "Bannock",
+      "window": "-1121_422",
+      "bottom": [
+        -1309075,
+        2254995
+      ],
+      "top": [
+        -1309755,
+        2255085
+      ],
+      "drop_m": 293.6859346613594,
+      "median_estimate_m": 223.70420201933,
+      "p90_estimate_m": 273.3286237132847,
+      "upper_estimate_m": 123.58813465143703,
+      "high_estimate_m": 2128.6996710619746,
+      "status": "block review",
+      "upper_margin_m": 73.58813465143703,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Bannock-9591": "floor_near_miss",
+        "Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9591": "floor_near_miss",
+        "Bannock-9589+Bannock-9592": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9492+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9589+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9591": "floor_near_miss"
+      }
+    },
+    {
+      "rank": 18,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288325,
+        2218745
+      ],
+      "top": [
+        -1287555,
+        2218625
+      ],
+      "drop_m": 291.9535543191414,
+      "median_estimate_m": 222.38462652622133,
+      "p90_estimate_m": 271.71632608918367,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2123.531278812404,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 19,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1290995,
+        2237585
+      ],
+      "top": [
+        -1290535,
+        2237045
+      ],
+      "drop_m": 290.606858700218,
+      "median_estimate_m": 221.3588318481699,
+      "p90_estimate_m": 270.46297883404367,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1825.8983616388805,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 20,
+      "county": "Caribou",
+      "window": "-1119_425",
+      "bottom": [
+        -1290495,
+        2283115
+      ],
+      "top": [
+        -1290655,
+        2283675
+      ],
+      "drop_m": 290.6052227098944,
+      "median_estimate_m": 221.3575856941439,
+      "p90_estimate_m": 270.4614562450097,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2245.0672809826565,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 21,
+      "county": "Caribou",
+      "window": "-1119_425",
+      "bottom": [
+        -1290245,
+        2282965
+      ],
+      "top": [
+        -1290415,
+        2283515
+      ],
+      "drop_m": 290.1667018033502,
+      "median_estimate_m": 221.02355890603644,
+      "p90_estimate_m": 270.05333211746694,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2188.00766655208,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 22,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1288135,
+        2236375
+      ],
+      "top": [
+        -1288655,
+        2235835
+      ],
+      "drop_m": 289.5828018769871,
+      "median_estimate_m": 220.5787951238117,
+      "p90_estimate_m": 269.5099061497129,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1885.3473934626484,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 23,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1254615,
+        2281905
+      ],
+      "top": [
+        -1254055,
+        2282315
+      ],
+      "drop_m": 289.346700707566,
+      "median_estimate_m": 220.39895394836665,
+      "p90_estimate_m": 269.2901707110056,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2309.5362669637198,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 24,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1288195,
+        2236355
+      ],
+      "top": [
+        -1288685,
+        2235825
+      ],
+      "drop_m": 287.284988836363,
+      "median_estimate_m": 218.82852256399323,
+      "p90_estimate_m": 267.3713697003306,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1885.3473934626484,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 25,
+      "county": "Caribou",
+      "window": "-1116_427",
+      "bottom": [
+        -1258155,
+        2300715
+      ],
+      "top": [
+        -1257445,
+        2300735
+      ],
+      "drop_m": 286.35977013067327,
+      "median_estimate_m": 218.12377205393443,
+      "p90_estimate_m": 266.51028401111785,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2208.875979336068,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 26,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257265,
+        2285425
+      ],
+      "top": [
+        -1257185,
+        2284735
+      ],
+      "drop_m": 285.1926099709449,
+      "median_estimate_m": 217.23473175153842,
+      "p90_estimate_m": 265.4240274272628,
+      "upper_estimate_m": 26.500715332456366,
+      "high_estimate_m": 2275.3185672138634,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -23.499284667543634
+    },
+    {
+      "rank": 27,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297335,
+        2283775
+      ],
+      "top": [
+        -1296715,
+        2283725
+      ],
+      "drop_m": 284.7311377878691,
+      "median_estimate_m": 216.88322269276063,
+      "p90_estimate_m": 264.99454292768155,
+      "upper_estimate_m": 28.210121710075782,
+      "high_estimate_m": 2335.3641725188986,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -21.789878289924218
+    },
+    {
+      "rank": 28,
+      "county": "Bear Lake",
+      "window": "-1113_424",
+      "bottom": [
+        -1245155,
+        2258615
+      ],
+      "top": [
+        -1244765,
+        2259155
+      ],
+      "drop_m": 281.3689543602625,
+      "median_estimate_m": 214.32220606939862,
+      "p90_estimate_m": 261.86541462945723,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2282.2158940619097,
+      "status": "block review",
+      "upper_margin_m": -50.0,
+      "original_trace": "upper rise below 50 m",
+      "layouts": {
+        "Bear Lake-5702": "native measured",
+        "Bear Lake-2142+Bear Lake-5702": "centroid_only addition excluded"
+      }
+    },
+    {
+      "rank": 29,
+      "county": "Caribou",
+      "window": "-1116_427",
+      "bottom": [
+        -1257975,
+        2301285
+      ],
+      "top": [
+        -1257425,
+        2300795
+      ],
+      "drop_m": 279.9563673162495,
+      "median_estimate_m": 213.24622107941894,
+      "p90_estimate_m": 260.5507433188938,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2208.875979336068,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 30,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1289485,
+        2222645
+      ],
+      "top": [
+        -1289365,
+        2223295
+      ],
+      "drop_m": 279.7902231415296,
+      "median_estimate_m": 213.11966701046524,
+      "p90_estimate_m": 260.3961156937523,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 31,
+      "county": "Caribou",
+      "window": "-1116_426",
+      "bottom": [
+        -1258135,
+        2290315
+      ],
+      "top": [
+        -1257635,
+        2290865
+      ],
+      "drop_m": 279.1482585179299,
+      "median_estimate_m": 212.63067463153973,
+      "p90_estimate_m": 259.7986498762508,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2252.4392104861736,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 32,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1258085,
+        2284485
+      ],
+      "top": [
+        -1257455,
+        2284635
+      ],
+      "drop_m": 278.6085331899287,
+      "median_estimate_m": 212.2195591862279,
+      "p90_estimate_m": 259.2963364738202,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2183.4855160589423,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 33,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1258005,
+        2284355
+      ],
+      "top": [
+        -1257445,
+        2284615
+      ],
+      "drop_m": 277.18663006082124,
+      "median_estimate_m": 211.1364780192236,
+      "p90_estimate_m": 257.97299483752187,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2228.6213553494126,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 34,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1305355,
+        2278055
+      ],
+      "top": [
+        -1305255,
+        2278775
+      ],
+      "drop_m": 277.1472066973474,
+      "median_estimate_m": 211.1064487565795,
+      "p90_estimate_m": 257.93630416763034,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2176.369074586577,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 35,
+      "county": "Bannock",
+      "window": "-1124_427",
+      "bottom": [
+        -1322925,
+        2304055
+      ],
+      "top": [
+        -1322805,
+        2303355
+      ],
+      "drop_m": 276.96740033568653,
+      "median_estimate_m": 210.9694880311715,
+      "p90_estimate_m": 257.76896137191784,
+      "upper_estimate_m": 186.68599568642503,
+      "high_estimate_m": 2442.9312294603515,
+      "status": "block review",
+      "upper_margin_m": 136.68599568642503,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Bannock-5117": "no_R0_floor",
+        "Bannock-5118": "no_R0_floor",
+        "Bannock-5116+Bannock-5118": "empty or multipart"
+      }
+    },
+    {
+      "rank": 36,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257795,
+        2284015
+      ],
+      "top": [
+        -1257125,
+        2284025
+      ],
+      "drop_m": 276.19134110956315,
+      "median_estimate_m": 210.37835413808992,
+      "p90_estimate_m": 257.04669593404157,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2197.7079181103936,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 37,
+      "county": "Franklin",
+      "window": "-1118_423",
+      "bottom": [
+        -1283025,
+        2253585
+      ],
+      "top": [
+        -1283035,
+        2252965
+      ],
+      "drop_m": 275.4578312417684,
+      "median_estimate_m": 209.81963061652417,
+      "p90_estimate_m": 256.3640304775714,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1921.200994463459,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 38,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257465,
+        2285435
+      ],
+      "top": [
+        -1257365,
+        2284775
+      ],
+      "drop_m": 272.1126850237106,
+      "median_estimate_m": 207.27159144600182,
+      "p90_estimate_m": 253.25075842742805,
+      "upper_estimate_m": 26.500715332456366,
+      "high_estimate_m": 2241.040295907237,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -23.499284667543634
+    },
+    {
+      "rank": 39,
+      "county": "Caribou",
+      "window": "-1116_427",
+      "bottom": [
+        -1258145,
+        2301005
+      ],
+      "top": [
+        -1257525,
+        2300795
+      ],
+      "drop_m": 271.5244550176085,
+      "median_estimate_m": 206.82352938858452,
+      "p90_estimate_m": 252.70330252634741,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2208.875979336068,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 40,
+      "county": "Bannock",
+      "window": "-1121_424",
+      "bottom": [
+        -1300695,
+        2276525
+      ],
+      "top": [
+        -1301155,
+        2275975
+      ],
+      "drop_m": 269.43336839447875,
+      "median_estimate_m": 205.23072289303366,
+      "p90_estimate_m": 250.75716292172402,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2381.356738029915,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 41,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1294205,
+        2283765
+      ],
+      "top": [
+        -1293555,
+        2283865
+      ],
+      "drop_m": 269.31762616295805,
+      "median_estimate_m": 205.14256060643274,
+      "p90_estimate_m": 250.64944354836166,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2134.1939165878,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 42,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1289055,
+        2234605
+      ],
+      "top": [
+        -1288625,
+        2235115
+      ],
+      "drop_m": 267.44548527331835,
+      "median_estimate_m": 203.71652777899237,
+      "p90_estimate_m": 248.90707310303333,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1885.3311082096586,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 43,
+      "county": "Franklin",
+      "window": "-1121_422",
+      "bottom": [
+        -1309765,
+        2244405
+      ],
+      "top": [
+        -1310305,
+        2244385
+      ],
+      "drop_m": 266.6990474902741,
+      "median_estimate_m": 203.1479569047844,
+      "p90_estimate_m": 248.21237585046543,
+      "upper_estimate_m": 170.44674072369025,
+      "high_estimate_m": 2166.368222533474,
+      "status": "block review",
+      "upper_margin_m": 120.44674072369025,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Franklin-1362": "estimated vertical short",
+        "Franklin-1363": "estimated vertical short",
+        "Franklin-1359+Franklin-1363": "empty or multipart"
+      }
+    },
+    {
+      "rank": 44,
+      "county": "Franklin",
+      "window": "-1121_422",
+      "bottom": [
+        -1309065,
+        2247985
+      ],
+      "top": [
+        -1309795,
+        2248075
+      ],
+      "drop_m": 266.3078067975707,
+      "median_estimate_m": 202.84994403923938,
+      "p90_estimate_m": 247.84825463301402,
+      "upper_estimate_m": 212.26486878679793,
+      "high_estimate_m": 2122.1139095188605,
+      "status": "block review",
+      "upper_margin_m": 162.26486878679793,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Franklin-1375+Franklin-702": "centroid_only addition excluded",
+        "Franklin-5411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-1375+Franklin-2411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-1375+Franklin-5411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-1375+Franklin-701+Franklin-702": "centroid_only addition excluded",
+        "Franklin-2411+Franklin-5411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-5411+Franklin-701+Franklin-702": "centroid_only addition excluded",
+        "Franklin-1375": "estimated vertical short",
+        "Franklin-5411": "estimated vertical short",
+        "Franklin-681": "estimated vertical short",
+        "Franklin-1375+Franklin-5411": "estimated vertical short",
+        "Franklin-2411+Franklin-5411": "centroid_only addition excluded",
+        "Franklin-1375+Franklin-2411+Franklin-5411": "centroid_only addition excluded"
+      }
+    },
+    {
+      "rank": 45,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288595,
+        2223725
+      ],
+      "top": [
+        -1289285,
+        2223515
+      ],
+      "drop_m": 265.13104320288016,
+      "median_estimate_m": 201.95358868187714,
+      "p90_estimate_m": 246.75306029167268,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 46,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1280035,
+        2245985
+      ],
+      "top": [
+        -1279785,
+        2246535
+      ],
+      "drop_m": 263.5711264972758,
+      "median_estimate_m": 200.76538086986116,
+      "p90_estimate_m": 245.30127171098417,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2029.5032560675056,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 47,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288025,
+        2219195
+      ],
+      "top": [
+        -1287495,
+        2218735
+      ],
+      "drop_m": 262.9911266646973,
+      "median_estimate_m": 200.3235878372192,
+      "p90_estimate_m": 244.7614754957673,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2123.531278812404,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 48,
+      "county": "Bear Lake",
+      "window": "-1115_424",
+      "bottom": [
+        -1259355,
+        2266555
+      ],
+      "top": [
+        -1259715,
+        2267135
+      ],
+      "drop_m": 262.53323567546,
+      "median_estimate_m": 199.97480661799847,
+      "p90_estimate_m": 244.33532395383781,
+      "upper_estimate_m": 9.447453615287941,
+      "high_estimate_m": 2318.1546970233658,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -40.55254638471206
+    },
+    {
+      "rank": 49,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257415,
+        2283455
+      ],
+      "top": [
+        -1257125,
+        2283995
+      ],
+      "drop_m": 261.2343951603109,
+      "median_estimate_m": 198.98546376326885,
+      "p90_estimate_m": 243.12651464930605,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2197.7079181103936,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 50,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257785,
+        2283985
+      ],
+      "top": [
+        -1257165,
+        2283975
+      ],
+      "drop_m": 261.17303554346995,
+      "median_estimate_m": 198.93872538562934,
+      "p90_estimate_m": 243.0694082725841,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2197.7079181103936,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 51,
+      "county": "Bannock",
+      "window": "-1121_423",
+      "bottom": [
+        -1309505,
+        2255745
+      ],
+      "top": [
+        -1310105,
+        2255835
+      ],
+      "drop_m": 260.4751355808546,
+      "median_estimate_m": 198.40712636844725,
+      "p90_estimate_m": 242.41988436368067,
+      "upper_estimate_m": 13.462807497524409,
+      "high_estimate_m": 2132.320363252277,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -36.53719250247559
+    },
+    {
+      "rank": 52,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1278895,
+        2246465
+      ],
+      "top": [
+        -1279525,
+        2246825
+      ],
+      "drop_m": 259.846979047446,
+      "median_estimate_m": 197.92865178228283,
+      "p90_estimate_m": 241.83526950648275,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2045.639331845745,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 53,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1276785,
+        2246185
+      ],
+      "top": [
+        -1276515,
+        2245655
+      ],
+      "drop_m": 259.7207896648829,
+      "median_estimate_m": 197.83253177176158,
+      "p90_estimate_m": 241.71782714308537,
+      "upper_estimate_m": 7.477982864356591,
+      "high_estimate_m": 2028.2647515879949,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -42.52201713564341
+    },
+    {
+      "rank": 54,
+      "county": "Bannock",
+      "window": "-1121_423",
+      "bottom": [
+        -1309145,
+        2256035
+      ],
+      "top": [
+        -1309735,
+        2255955
+      ],
+      "drop_m": 259.662498062115,
+      "median_estimate_m": 197.7881303383165,
+      "p90_estimate_m": 241.66357611612705,
+      "upper_estimate_m": 63.513073867643925,
+      "high_estimate_m": 2067.4275260168397,
+      "status": "block review",
+      "upper_margin_m": 13.513073867643925,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9492+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9589+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9591": "floor_near_miss",
+        "Bannock-9479": "floor_near_miss",
+        "Bannock-9478+Bannock-9479": "floor_near_miss",
+        "Bannock-9479+Bannock-9492": "floor_near_miss",
+        "Bannock-9481+Bannock-9482": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9492": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9483": "floor_near_miss",
+        "Bannock-9482": "floor_near_miss",
+        "Bannock-9482+Bannock-9483": "floor_near_miss",
+        "Bannock-9480+Bannock-9482+Bannock-9483": "floor_near_miss"
+      }
+    },
+    {
+      "rank": 55,
+      "county": "Caribou",
+      "window": "-1119_424",
+      "bottom": [
+        -1291825,
+        2274085
+      ],
+      "top": [
+        -1292375,
+        2274175
+      ],
+      "drop_m": 259.49996254601,
+      "median_estimate_m": 197.66432502917908,
+      "p90_estimate_m": 241.51230700964862,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2322.305184400304,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 56,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1288085,
+        2236385
+      ],
+      "top": [
+        -1288475,
+        2235875
+      ],
+      "drop_m": 258.8460293799219,
+      "median_estimate_m": 197.1662160636871,
+      "p90_estimate_m": 240.903702268351,
+      "upper_estimate_m": 9.565898171847039,
+      "high_estimate_m": 1885.3473934626484,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -40.43410182815296
+    },
+    {
+      "rank": 57,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1296585,
+        2282085
+      ],
+      "top": [
+        -1295995,
+        2281635
+      ],
+      "drop_m": 258.37906542541623,
+      "median_estimate_m": 196.81052385481462,
+      "p90_estimate_m": 240.46910666827256,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2525.523354620796,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 58,
+      "county": "Bear Lake",
+      "window": "-1113_424",
+      "bottom": [
+        -1241235,
+        2264935
+      ],
+      "top": [
+        -1241465,
+        2264355
+      ],
+      "drop_m": 258.0408061596272,
+      "median_estimate_m": 196.55286759621228,
+      "p90_estimate_m": 240.15429438527036,
+      "upper_estimate_m": 29.987238452874408,
+      "high_estimate_m": 2728.1469707575966,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -20.012761547125592
+    },
+    {
+      "rank": 59,
+      "county": "Franklin",
+      "window": "-1121_422",
+      "bottom": [
+        -1309765,
+        2244975
+      ],
+      "top": [
+        -1310295,
+        2244885
+      ],
+      "drop_m": 257.96110476091985,
+      "median_estimate_m": 196.49215805689363,
+      "p90_estimate_m": 240.0801176166695,
+      "upper_estimate_m": 125.97243958601234,
+      "high_estimate_m": 2165.0296639516937,
+      "status": "block review",
+      "upper_margin_m": 75.97243958601234,
+      "original_trace": "upper high short",
+      "layouts": {
+        "Franklin-7604": "estimated vertical short",
+        "Franklin-1356+Franklin-7604": "empty or multipart"
+      }
+    },
+    {
+      "rank": 60,
+      "county": "Franklin",
+      "window": "-1118_419",
+      "bottom": [
+        -1288525,
+        2218105
+      ],
+      "top": [
+        -1287975,
+        2217685
+      ],
+      "drop_m": 257.7173562001642,
+      "median_estimate_m": 196.3064917690611,
+      "p90_estimate_m": 239.8532648778066,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2082.1096631814157,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 61,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1296655,
+        2284285
+      ],
+      "top": [
+        -1296025,
+        2283855
+      ],
+      "drop_m": 257.28246573140177,
+      "median_estimate_m": 195.97523033023023,
+      "p90_estimate_m": 239.44851953843607,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2367.34682780247,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 62,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257365,
+        2285405
+      ],
+      "top": [
+        -1257315,
+        2284785
+      ],
+      "drop_m": 257.154643952161,
+      "median_estimate_m": 195.8778669030075,
+      "p90_estimate_m": 239.3295579305513,
+      "upper_estimate_m": 26.500715332456366,
+      "high_estimate_m": 2246.8085871481426,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -23.499284667543634
+    },
+    {
+      "rank": 63,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1296865,
+        2283255
+      ],
+      "top": [
+        -1296455,
+        2283585
+      ],
+      "drop_m": 257.0993135126755,
+      "median_estimate_m": 195.83572102419052,
+      "p90_estimate_m": 239.27806280909965,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2335.3641725188986,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 64,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1281115,
+        2241355
+      ],
+      "top": [
+        -1280965,
+        2240835
+      ],
+      "drop_m": 256.4872356832295,
+      "median_estimate_m": 195.36949378532796,
+      "p90_estimate_m": 238.70841213474648,
+      "upper_estimate_m": 33.38282482738077,
+      "high_estimate_m": 2089.349718368049,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -16.617175172619227
+    },
+    {
+      "rank": 65,
+      "county": "Bannock",
+      "window": "-1123_423",
+      "bottom": [
+        -1321185,
+        2266095
+      ],
+      "top": [
+        -1321805,
+        2266065
+      ],
+      "drop_m": 256.0105250928575,
+      "median_estimate_m": 195.0063774435927,
+      "p90_estimate_m": 238.26474550247767,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1936.3405384289545,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 66,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297475,
+        2281685
+      ],
+      "top": [
+        -1296895,
+        2281575
+      ],
+      "drop_m": 255.9648292165898,
+      "median_estimate_m": 194.97157033051857,
+      "p90_estimate_m": 238.22221710906302,
+      "upper_estimate_m": 41.20655138671509,
+      "high_estimate_m": 2406.9034681288485,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -8.793448613284909
+    },
+    {
+      "rank": 67,
+      "county": "Caribou",
+      "window": "-1116_426",
+      "bottom": [
+        -1257515,
+        2290305
+      ],
+      "top": [
+        -1257625,
+        2290845
+      ],
+      "drop_m": 255.9569138333252,
+      "median_estimate_m": 194.96554108536955,
+      "p90_estimate_m": 238.2148503932672,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2252.4392104861736,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 68,
+      "county": "Bear Lake",
+      "window": "-1113_424",
+      "bottom": [
+        -1244985,
+        2258605
+      ],
+      "top": [
+        -1244695,
+        2259065
+      ],
+      "drop_m": 255.1652074196611,
+      "median_estimate_m": 194.36248853637184,
+      "p90_estimate_m": 237.47802237771614,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2279.4936710902966,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 69,
+      "county": "Bear Lake",
+      "window": "-1113_424",
+      "bottom": [
+        -1245295,
+        2258805
+      ],
+      "top": [
+        -1244775,
+        2259175
+      ],
+      "drop_m": 254.77214992226754,
+      "median_estimate_m": 194.06309178826564,
+      "p90_estimate_m": 237.1122102903016,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2282.2158940619097,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 70,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257845,
+        2284215
+      ],
+      "top": [
+        -1257435,
+        2284615
+      ],
+      "drop_m": 254.18944710066808,
+      "median_estimate_m": 193.61923985551772,
+      "p90_estimate_m": 236.56989844807705,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2231.0063216042417,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 71,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1296265,
+        2281035
+      ],
+      "top": [
+        -1296035,
+        2281535
+      ],
+      "drop_m": 253.2718659276802,
+      "median_estimate_m": 192.92030694840423,
+      "p90_estimate_m": 235.7159208837542,
+      "upper_estimate_m": 38.37587918154395,
+      "high_estimate_m": 2525.523354620796,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -11.62412081845605
+    },
+    {
+      "rank": 72,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1304435,
+        2284185
+      ],
+      "top": [
+        -1305075,
+        2284255
+      ],
+      "drop_m": 252.6848279623755,
+      "median_estimate_m": 192.47315288317816,
+      "p90_estimate_m": 235.16957439525382,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2134.878903009057,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 73,
+      "county": "Bear Lake",
+      "window": "-1115_424",
+      "bottom": [
+        -1259445,
+        2266545
+      ],
+      "top": [
+        -1259715,
+        2267125
+      ],
+      "drop_m": 251.82572323152704,
+      "median_estimate_m": 191.81876220394088,
+      "p90_estimate_m": 234.37001988482368,
+      "upper_estimate_m": 9.447453615287941,
+      "high_estimate_m": 2317.137839457214,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -40.55254638471206
+    },
+    {
+      "rank": 74,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1280025,
+        2245675
+      ],
+      "top": [
+        -1279675,
+        2246245
+      ],
+      "drop_m": 251.68503079287916,
+      "median_estimate_m": 191.7115950365579,
+      "p90_estimate_m": 234.2390797679031,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1960.4172586085062,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 75,
+      "county": "Franklin",
+      "window": "-1118_422",
+      "bottom": [
+        -1286725,
+        2245305
+      ],
+      "top": [
+        -1287315,
+        2245465
+      ],
+      "drop_m": 251.57862832547175,
+      "median_estimate_m": 191.63054696358256,
+      "p90_estimate_m": 234.14005275794534,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1892.3432806434862,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 76,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288575,
+        2224015
+      ],
+      "top": [
+        -1289205,
+        2223855
+      ],
+      "drop_m": 251.33580704758265,
+      "median_estimate_m": 191.4455869985569,
+      "p90_estimate_m": 233.9140630258519,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 77,
+      "county": "Bannock",
+      "window": "-1124_427",
+      "bottom": [
+        -1322715,
+        2303775
+      ],
+      "top": [
+        -1322705,
+        2303305
+      ],
+      "drop_m": 251.1696295889799,
+      "median_estimate_m": 191.3190075768587,
+      "p90_estimate_m": 233.7594044239531,
+      "upper_estimate_m": 116.08377290058024,
+      "high_estimate_m": 2442.9312294603515,
+      "status": "block review",
+      "upper_margin_m": 66.08377290058024,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Bannock-5117": "no_R0_floor",
+        "Bannock-5118": "no_R0_floor",
+        "Bannock-5116+Bannock-5118": "empty or multipart"
+      }
+    },
+    {
+      "rank": 78,
+      "county": "Franklin",
+      "window": "-1118_423",
+      "bottom": [
+        -1282835,
+        2253535
+      ],
+      "top": [
+        -1282995,
+        2252945
+      ],
+      "drop_m": 250.37184998173075,
+      "median_estimate_m": 190.71132900133296,
+      "p90_estimate_m": 233.01692418795758,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1921.200994463459,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 79,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1304795,
+        2278305
+      ],
+      "top": [
+        -1304415,
+        2278785
+      ],
+      "drop_m": 250.23910520872846,
+      "median_estimate_m": 190.6102156689871,
+      "p90_estimate_m": 232.89338083150886,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2228.8818654816287,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 80,
+      "county": "Bear Lake",
+      "window": "-1115_424",
+      "bottom": [
+        -1259735,
+        2266385
+      ],
+      "top": [
+        -1259945,
+        2265865
+      ],
+      "drop_m": 250.15642418994344,
+      "median_estimate_m": 190.54723651627154,
+      "p90_estimate_m": 232.81643097996837,
+      "upper_estimate_m": 47.395442215219646,
+      "high_estimate_m": 2314.653276745291,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -2.6045577847803543
+    },
+    {
+      "rank": 81,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1294245,
+        2284565
+      ],
+      "top": [
+        -1293715,
+        2284115
+      ],
+      "drop_m": 249.58433078233338,
+      "median_estimate_m": 190.11146590513385,
+      "p90_estimate_m": 232.28399314320984,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2101.7686073944988,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 82,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257685,
+        2284155
+      ],
+      "top": [
+        -1257085,
+        2284365
+      ],
+      "drop_m": 249.53453977246295,
+      "median_estimate_m": 190.0735394782396,
+      "p90_estimate_m": 232.23765347693717,
+      "upper_estimate_m": 4.677949487766455,
+      "high_estimate_m": 2275.9766807062038,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -45.322050512233545
+    },
+    {
+      "rank": 83,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1289105,
+        2229445
+      ],
+      "top": [
+        -1288655,
+        2229895
+      ],
+      "drop_m": 249.07058184381685,
+      "median_estimate_m": 189.7201369963741,
+      "p90_estimate_m": 231.8058555352212,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1804.6536395458506,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 84,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1289515,
+        2224485
+      ],
+      "top": [
+        -1289695,
+        2224025
+      ],
+      "drop_m": 249.00948704932716,
+      "median_estimate_m": 189.6736003371888,
+      "p90_estimate_m": 231.7489956242651,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1762.4554678608451,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 85,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288745,
+        2222895
+      ],
+      "top": [
+        -1289305,
+        2223195
+      ],
+      "drop_m": 248.99792423342228,
+      "median_estimate_m": 189.6647927975697,
+      "p90_estimate_m": 231.73823430346442,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 86,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1289875,
+        2223515
+      ],
+      "top": [
+        -1289325,
+        2223505
+      ],
+      "drop_m": 248.94937622096563,
+      "median_estimate_m": 189.6278131771505,
+      "p90_estimate_m": 231.69305147424896,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 87,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257265,
+        2283465
+      ],
+      "top": [
+        -1257105,
+        2284015
+      ],
+      "drop_m": 248.7121896880676,
+      "median_estimate_m": 189.44714526694614,
+      "p90_estimate_m": 231.47230590577257,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2197.7079181103936,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 88,
+      "county": "Bannock",
+      "window": "-1121_423",
+      "bottom": [
+        -1309035,
+        2256525
+      ],
+      "top": [
+        -1309585,
+        2256675
+      ],
+      "drop_m": 247.67657459464635,
+      "median_estimate_m": 188.65830446549575,
+      "p90_estimate_m": 230.50847613126214,
+      "upper_estimate_m": 47.86589783582326,
+      "high_estimate_m": 1985.032416817496,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -2.1341021641767384
+    },
+    {
+      "rank": 89,
+      "county": "Bannock",
+      "window": "-1124_425",
+      "bottom": [
+        -1324795,
+        2290515
+      ],
+      "top": [
+        -1324245,
+        2290525
+      ],
+      "drop_m": 247.41728981366305,
+      "median_estimate_m": 188.46080404691932,
+      "p90_estimate_m": 230.26716409016055,
+      "upper_estimate_m": 38.87783324215752,
+      "high_estimate_m": 2107.351832403076,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -11.122166757842479
+    },
+    {
+      "rank": 90,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288245,
+        2218715
+      ],
+      "top": [
+        -1287595,
+        2218555
+      ],
+      "drop_m": 246.02947022907688,
+      "median_estimate_m": 187.4036847365423,
+      "p90_estimate_m": 228.97554344290458,
+      "upper_estimate_m": 30.083742133985652,
+      "high_estimate_m": 2187.236908190914,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -19.916257866014348
+    },
+    {
+      "rank": 91,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1293885,
+        2283455
+      ],
+      "top": [
+        -1293525,
+        2283825
+      ],
+      "drop_m": 245.95279703458914,
+      "median_estimate_m": 187.34528181776128,
+      "p90_estimate_m": 228.90418497369765,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2134.1939165878,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 92,
+      "county": "Bannock",
+      "window": "-1121_423",
+      "bottom": [
+        -1309665,
+        2255625
+      ],
+      "top": [
+        -1310135,
+        2255625
+      ],
+      "drop_m": 245.24642841312743,
+      "median_estimate_m": 186.8072321185893,
+      "p90_estimate_m": 228.24677942459977,
+      "upper_estimate_m": 21.306695183419833,
+      "high_estimate_m": 2171.3681716409465,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -28.693304816580167
+    },
+    {
+      "rank": 93,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297225,
+        2281895
+      ],
+      "top": [
+        -1296735,
+        2281535
+      ],
+      "drop_m": 244.55048916544274,
+      "median_estimate_m": 186.27712660217514,
+      "p90_estimate_m": 227.59908032053116,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2406.5341528874105,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 94,
+      "county": "Bannock",
+      "window": "-1125_428",
+      "bottom": [
+        -1329865,
+        2318425
+      ],
+      "top": [
+        -1330045,
+        2317835
+      ],
+      "drop_m": 244.10762838223695,
+      "median_estimate_m": 185.9397940764383,
+      "p90_estimate_m": 227.1869171418287,
+      "upper_estimate_m": 14.38830540698109,
+      "high_estimate_m": 1897.817641308421,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -35.61169459301891
+    },
+    {
+      "rank": 95,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1281805,
+        2241195
+      ],
+      "top": [
+        -1281385,
+        2240805
+      ],
+      "drop_m": 244.1045077473416,
+      "median_estimate_m": 185.93741705031385,
+      "p90_estimate_m": 227.18401281873935,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1962.8154185717167,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 96,
+      "county": "Bear Lake",
+      "window": "-1113_424",
+      "bottom": [
+        -1244745,
+        2260105
+      ],
+      "top": [
+        -1244585,
+        2260635
+      ],
+      "drop_m": 243.93228708942434,
+      "median_estimate_m": 185.8062344490938,
+      "p90_estimate_m": 227.02372991156574,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2330.137681797833,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 97,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1289855,
+        2223535
+      ],
+      "top": [
+        -1289305,
+        2223555
+      ],
+      "drop_m": 243.49013366459326,
+      "median_estimate_m": 185.4694407269634,
+      "p90_estimate_m": 226.6122250595593,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 98,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1258005,
+        2284735
+      ],
+      "top": [
+        -1257455,
+        2284645
+      ],
+      "drop_m": 242.75882786312468,
+      "median_estimate_m": 184.91239606992772,
+      "p90_estimate_m": 225.93161089102776,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2226.3764590818064,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 99,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1305165,
+        2278175
+      ],
+      "top": [
+        -1305245,
+        2278785
+      ],
+      "drop_m": 241.2769056373868,
+      "median_estimate_m": 183.78359761607715,
+      "p90_estimate_m": 224.5524104779126,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2173.2646346567044,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 100,
+      "county": "Bannock",
+      "window": "-1125_428",
+      "bottom": [
+        -1331595,
+        2318835
+      ],
+      "top": [
+        -1331605,
+        2318215
+      ],
+      "drop_m": 241.07032124752436,
+      "median_estimate_m": 183.6262397360101,
+      "p90_estimate_m": 224.36014581591283,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1907.2512846300199,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 101,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1294205,
+        2283705
+      ],
+      "top": [
+        -1294615,
+        2283435
+      ],
+      "drop_m": 240.11836580680847,
+      "median_estimate_m": 182.90112352481373,
+      "p90_estimate_m": 223.47417669128563,
+      "upper_estimate_m": 18.107006954638564,
+      "high_estimate_m": 2152.5194216141413,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -31.892993045361436
+    },
+    {
+      "rank": 102,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1293795,
+        2283385
+      ],
+      "top": [
+        -1293515,
+        2283825
+      ],
+      "drop_m": 239.81026095204425,
+      "median_estimate_m": 182.66643625334876,
+      "p90_estimate_m": 223.18742861801073,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2134.1939165878,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 103,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1304475,
+        2284085
+      ],
+      "top": [
+        -1305075,
+        2284245
+      ],
+      "drop_m": 239.80820044474603,
+      "median_estimate_m": 182.66486673950251,
+      "p90_estimate_m": 223.18551093807613,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2134.878903009057,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 104,
+      "county": "Bear Lake",
+      "window": "-1113_424",
+      "bottom": [
+        -1241245,
+        2264915
+      ],
+      "top": [
+        -1241535,
+        2264435
+      ],
+      "drop_m": 239.6397684206754,
+      "median_estimate_m": 182.53656998745456,
+      "p90_estimate_m": 223.02875404952596,
+      "upper_estimate_m": 11.691169947465369,
+      "high_estimate_m": 2692.178527811815,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -38.30883005253463
+    },
+    {
+      "rank": 105,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257945,
+        2284985
+      ],
+      "top": [
+        -1257455,
+        2284655
+      ],
+      "drop_m": 239.45922471338895,
+      "median_estimate_m": 182.39904761678093,
+      "p90_estimate_m": 222.8607250184809,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2226.3764590818064,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 106,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1285125,
+        2234225
+      ],
+      "top": [
+        -1284825,
+        2233635
+      ],
+      "drop_m": 238.00932718744048,
+      "median_estimate_m": 181.2946427721087,
+      "p90_estimate_m": 221.51132946179635,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2045.8893947344382,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 107,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297015,
+        2280645
+      ],
+      "top": [
+        -1296715,
+        2280175
+      ],
+      "drop_m": 237.97859522356475,
+      "median_estimate_m": 181.2712338558348,
+      "p90_estimate_m": 221.48272773321904,
+      "upper_estimate_m": 6.777454004980882,
+      "high_estimate_m": 2353.7718285805163,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -43.22254599501912
+    },
+    {
+      "rank": 108,
+      "county": "Franklin",
+      "window": "-1119_421",
+      "bottom": [
+        -1291165,
+        2237605
+      ],
+      "top": [
+        -1290795,
+        2237145
+      ],
+      "drop_m": 237.77644805933937,
+      "median_estimate_m": 181.11725586531355,
+      "p90_estimate_m": 221.29459272345434,
+      "upper_estimate_m": 26.18812683537817,
+      "high_estimate_m": 1825.8976175866596,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -23.81187316462183
+    },
+    {
+      "rank": 109,
+      "county": "Caribou",
+      "window": "-1111_426",
+      "bottom": [
+        -1223295,
+        2280815
+      ],
+      "top": [
+        -1223315,
+        2281435
+      ],
+      "drop_m": 237.75318319397616,
+      "median_estimate_m": 181.09953473015887,
+      "p90_estimate_m": 221.27294049949634,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2251.365807982619,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 110,
+      "county": "Franklin",
+      "window": "-1118_419",
+      "bottom": [
+        -1288355,
+        2218215
+      ],
+      "top": [
+        -1287975,
+        2217695
+      ],
+      "drop_m": 237.45923982326826,
+      "median_estimate_m": 180.8756344359248,
+      "p90_estimate_m": 220.99937228432842,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2082.1096631814157,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 111,
+      "county": "Caribou",
+      "window": "-1116_426",
+      "bottom": [
+        -1258055,
+        2290505
+      ],
+      "top": [
+        -1257635,
+        2290895
+      ],
+      "drop_m": 237.43912680858034,
+      "median_estimate_m": 180.86031410433947,
+      "p90_estimate_m": 220.98065343546793,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2252.4392104861736,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 112,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1288895,
+        2234655
+      ],
+      "top": [
+        -1288565,
+        2235095
+      ],
+      "drop_m": 236.84886563634245,
+      "median_estimate_m": 180.41070488260152,
+      "p90_estimate_m": 220.43130716178547,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1865.1342315516397,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 113,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1304695,
+        2278275
+      ],
+      "top": [
+        -1304325,
+        2278785
+      ],
+      "drop_m": 236.6250407321886,
+      "median_estimate_m": 180.2402146899625,
+      "p90_estimate_m": 220.222997039356,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2228.675040395892,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 114,
+      "county": "Bannock",
+      "window": "-1123_423",
+      "bottom": [
+        -1321475,
+        2265405
+      ],
+      "top": [
+        -1321705,
+        2265885
+      ],
+      "drop_m": 236.6218801138957,
+      "median_estimate_m": 180.23780720799058,
+      "p90_estimate_m": 220.22005550438232,
+      "upper_estimate_m": 20.09496731303534,
+      "high_estimate_m": 1936.3405384289545,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -29.90503268696466
+    },
+    {
+      "rank": 115,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257965,
+        2285085
+      ],
+      "top": [
+        -1257435,
+        2284765
+      ],
+      "drop_m": 236.50683129679874,
+      "median_estimate_m": 180.1501731037165,
+      "p90_estimate_m": 220.11298148031227,
+      "upper_estimate_m": 10.475269792532345,
+      "high_estimate_m": 2225.7454351433107,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -39.524730207467655
+    },
+    {
+      "rank": 116,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288495,
+        2218155
+      ],
+      "top": [
+        -1288015,
+        2217745
+      ],
+      "drop_m": 236.14008391820494,
+      "median_estimate_m": 179.8708170979016,
+      "p90_estimate_m": 219.77165578367283,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2082.104900187186,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 117,
+      "county": "Franklin",
+      "window": "-1119_421",
+      "bottom": [
+        -1291195,
+        2236665
+      ],
+      "top": [
+        -1290805,
+        2236895
+      ],
+      "drop_m": 235.89409538014593,
+      "median_estimate_m": 179.68344459170433,
+      "p90_estimate_m": 219.54271833512107,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1825.8976175866596,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 118,
+      "county": "Bannock",
+      "window": "-1124_424",
+      "bottom": [
+        -1329635,
+        2280845
+      ],
+      "top": [
+        -1329485,
+        2280275
+      ],
+      "drop_m": 235.6798505148372,
+      "median_estimate_m": 179.52025163292035,
+      "p90_estimate_m": 219.3433241958001,
+      "upper_estimate_m": 11.567816035378655,
+      "high_estimate_m": 2063.2215854195556,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -38.432183964621345
+    },
+    {
+      "rank": 119,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1288055,
+        2236315
+      ],
+      "top": [
+        -1288365,
+        2235855
+      ],
+      "drop_m": 235.64955772223448,
+      "median_estimate_m": 179.4971772388267,
+      "p90_estimate_m": 219.3151311966356,
+      "upper_estimate_m": 9.565898171847039,
+      "high_estimate_m": 1885.3473934626484,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -40.43410182815296
+    },
+    {
+      "rank": 120,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1304575,
+        2283905
+      ],
+      "top": [
+        -1305165,
+        2283875
+      ],
+      "drop_m": 235.6079578039048,
+      "median_estimate_m": 179.46549006747907,
+      "p90_estimate_m": 219.27641484327415,
+      "upper_estimate_m": 7.221186146136915,
+      "high_estimate_m": 2185.81517112208,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -42.778813853863085
+    },
+    {
+      "rank": 121,
+      "county": "Franklin",
+      "window": "-1118_422",
+      "bottom": [
+        -1283655,
+        2240095
+      ],
+      "top": [
+        -1283115,
+        2239815
+      ],
+      "drop_m": 235.13406216619637,
+      "median_estimate_m": 179.10451790993858,
+      "p90_estimate_m": 218.83536804071642,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1977.390482444782,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 122,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1278935,
+        2246635
+      ],
+      "top": [
+        -1279515,
+        2246885
+      ],
+      "drop_m": 235.0354082143499,
+      "median_estimate_m": 179.02937197692236,
+      "p90_estimate_m": 218.74355244555295,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2045.639331845745,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 123,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1280025,
+        2245695
+      ],
+      "top": [
+        -1279705,
+        2246225
+      ],
+      "drop_m": 235.00787388744584,
+      "median_estimate_m": 179.008398740205,
+      "p90_estimate_m": 218.71792670461906,
+      "upper_estimate_m": 14.871571120510453,
+      "high_estimate_m": 2029.5032560675056,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -35.12842887948955
+    },
+    {
+      "rank": 124,
+      "county": "Bannock",
+      "window": "-1125_428",
+      "bottom": [
+        -1333095,
+        2319315
+      ],
+      "top": [
+        -1332915,
+        2318755
+      ],
+      "drop_m": 234.85279747336176,
+      "median_estimate_m": 178.89027512116039,
+      "p90_estimate_m": 218.57359966055796,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1873.5866633094279,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 125,
+      "county": "Caribou",
+      "window": "-1116_426",
+      "bottom": [
+        -1258305,
+        2291145
+      ],
+      "top": [
+        -1257675,
+        2290955
+      ],
+      "drop_m": 234.7727638546412,
+      "median_estimate_m": 178.8293125257564,
+      "p90_estimate_m": 218.49911370030622,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2252.4392104861736,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 126,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1280085,
+        2246145
+      ],
+      "top": [
+        -1279795,
+        2246555
+      ],
+      "drop_m": 234.35205708605167,
+      "median_estimate_m": 178.5088549864467,
+      "p90_estimate_m": 218.10756889521355,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2029.5032560675056,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 127,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1289885,
+        2233035
+      ],
+      "top": [
+        -1289915,
+        2232475
+      ],
+      "drop_m": 234.34265072823314,
+      "median_estimate_m": 178.5016900475737,
+      "p90_estimate_m": 218.09881455415305,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1793.5449996337413,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 128,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1290145,
+        2238255
+      ],
+      "top": [
+        -1290275,
+        2237705
+      ],
+      "drop_m": 234.22747094427223,
+      "median_estimate_m": 178.41395618422257,
+      "p90_estimate_m": 217.99161864139705,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1791.0999566545875,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 129,
+      "county": "Bannock",
+      "window": "-1120_423",
+      "bottom": [
+        -1301615,
+        2265055
+      ],
+      "top": [
+        -1300985,
+        2265055
+      ],
+      "drop_m": 234.2075041460521,
+      "median_estimate_m": 178.39874722752577,
+      "p90_estimate_m": 217.9730358737757,
+      "upper_estimate_m": 22.21825521684559,
+      "high_estimate_m": 2198.6172239677853,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -27.78174478315441
+    },
+    {
+      "rank": 130,
+      "county": "Franklin",
+      "window": "-1119_421",
+      "bottom": [
+        -1291515,
+        2237615
+      ],
+      "top": [
+        -1291295,
+        2237215
+      ],
+      "drop_m": 233.53962350023085,
+      "median_estimate_m": 177.8900142945378,
+      "p90_estimate_m": 217.35145044464184,
+      "upper_estimate_m": 29.482773843051746,
+      "high_estimate_m": 1786.1087462176629,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -20.517226156948254
+    },
+    {
+      "rank": 131,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1306235,
+        2279265
+      ],
+      "top": [
+        -1305685,
+        2279325
+      ],
+      "drop_m": 233.2996777737169,
+      "median_estimate_m": 177.7072446724936,
+      "p90_estimate_m": 217.1281369404743,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2169.3143901649,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 132,
+      "county": "Caribou",
+      "window": "-1116_426",
+      "bottom": [
+        -1258055,
+        2291505
+      ],
+      "top": [
+        -1257695,
+        2291155
+      ],
+      "drop_m": 233.00677960964958,
+      "median_estimate_m": 177.48414052506087,
+      "p90_estimate_m": 216.8555414817746,
+      "upper_estimate_m": 6.807709381052973,
+      "high_estimate_m": 2252.4392104861736,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -43.19229061894703
+    },
+    {
+      "rank": 133,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288535,
+        2225385
+      ],
+      "top": [
+        -1287865,
+        2225455
+      ],
+      "drop_m": 232.83254610017502,
+      "median_estimate_m": 177.35142470996072,
+      "p90_estimate_m": 216.6933852470733,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1727.511683250787,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 134,
+      "county": "Bear Lake",
+      "window": "-1113_424",
+      "bottom": [
+        -1245335,
+        2257245
+      ],
+      "top": [
+        -1245015,
+        2257615
+      ],
+      "drop_m": 232.58662990873245,
+      "median_estimate_m": 177.1641073110743,
+      "p90_estimate_m": 216.46451513031639,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2198.905700927067,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 135,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1289125,
+        2234925
+      ],
+      "top": [
+        -1288755,
+        2235305
+      ],
+      "drop_m": 231.87672373724672,
+      "median_estimate_m": 176.62336301637754,
+      "p90_estimate_m": 215.80381724214035,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1885.3311082096586,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 136,
+      "county": "Bannock",
+      "window": "-1120_423",
+      "bottom": [
+        -1301135,
+        2264735
+      ],
+      "top": [
+        -1300635,
+        2265045
+      ],
+      "drop_m": 231.6579239741684,
+      "median_estimate_m": 176.4567005357317,
+      "p90_estimate_m": 215.60018393508412,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2198.6172239677853,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 137,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257665,
+        2284215
+      ],
+      "top": [
+        -1257325,
+        2284565
+      ],
+      "drop_m": 230.9050712054634,
+      "median_estimate_m": 175.88324328775218,
+      "p90_estimate_m": 214.89951636186123,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2196.8478095983787,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 138,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1291185,
+        2232545
+      ],
+      "top": [
+        -1290825,
+        2232165
+      ],
+      "drop_m": 230.58596624591632,
+      "median_estimate_m": 175.6401771006765,
+      "p90_estimate_m": 214.602530673685,
+      "upper_estimate_m": 28.25987964042224,
+      "high_estimate_m": 1886.3888629656378,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -21.74012035957776
+    },
+    {
+      "rank": 139,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1277035,
+        2246015
+      ],
+      "top": [
+        -1276625,
+        2245695
+      ],
+      "drop_m": 229.81140951595899,
+      "median_estimate_m": 175.0501876774731,
+      "p90_estimate_m": 213.8816635840465,
+      "upper_estimate_m": 16.181476414097006,
+      "high_estimate_m": 2028.2647515879949,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -33.818523585902994
+    },
+    {
+      "rank": 140,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1284145,
+        2232475
+      ],
+      "top": [
+        -1284565,
+        2232985
+      ],
+      "drop_m": 229.6370825389654,
+      "median_estimate_m": 174.91740066700984,
+      "p90_estimate_m": 213.71942036067693,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2045.8893947344382,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 141,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288425,
+        2218215
+      ],
+      "top": [
+        -1288005,
+        2217745
+      ],
+      "drop_m": 229.0565198542381,
+      "median_estimate_m": 174.47517890293773,
+      "p90_estimate_m": 213.17910030830953,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2085.467493622483,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 142,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288775,
+        2223775
+      ],
+      "top": [
+        -1289265,
+        2223565
+      ],
+      "drop_m": 228.99751046614597,
+      "median_estimate_m": 174.43023072355004,
+      "p90_estimate_m": 213.12418125046636,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 143,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1296645,
+        2280625
+      ],
+      "top": [
+        -1296595,
+        2280085
+      ],
+      "drop_m": 228.98174043099925,
+      "median_estimate_m": 174.41821849309582,
+      "p90_estimate_m": 213.1095043405642,
+      "upper_estimate_m": 6.777454004980882,
+      "high_estimate_m": 2353.7718285805163,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -43.22254599501912
+    },
+    {
+      "rank": 144,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1291095,
+        2237355
+      ],
+      "top": [
+        -1290735,
+        2236945
+      ],
+      "drop_m": 228.73835419714806,
+      "median_estimate_m": 174.23282819413936,
+      "p90_estimate_m": 212.88298881333606,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1825.8983616388805,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 145,
+      "county": "Bannock",
+      "window": "-1123_423",
+      "bottom": [
+        -1320755,
+        2266915
+      ],
+      "top": [
+        -1321315,
+        2266815
+      ],
+      "drop_m": 228.6727901945785,
+      "median_estimate_m": 174.18288728398673,
+      "p90_estimate_m": 212.8219694846163,
+      "upper_estimate_m": 79.66666432979946,
+      "high_estimate_m": 1955.110087167201,
+      "status": "block review",
+      "upper_margin_m": 29.66666432979946,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Bannock-9376+Bannock-9377": "floor_near_miss",
+        "Bannock-9376+Bannock-9377+Bannock-9378": "floor_near_miss",
+        "Bannock-9376+Bannock-9377+Bannock-9393": "empty or multipart",
+        "Bannock-9373": "floor_near_miss",
+        "Bannock-9377": "floor_near_miss",
+        "Bannock-9340+Bannock-9373": "floor_near_miss"
+      }
+    },
+    {
+      "rank": 146,
+      "county": "Bear Lake",
+      "window": "-1113_421",
+      "bottom": [
+        -1245675,
+        2229275
+      ],
+      "top": [
+        -1245185,
+        2229105
+      ],
+      "drop_m": 228.50467938538395,
+      "median_estimate_m": 174.05483520527534,
+      "p90_estimate_m": 212.66551154541858,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2253.787488401134,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 147,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1285915,
+        2233435
+      ],
+      "top": [
+        -1285345,
+        2233215
+      ],
+      "drop_m": 228.33857337510108,
+      "median_estimate_m": 173.92831020664443,
+      "p90_estimate_m": 212.51091943928495,
+      "upper_estimate_m": 14.093365916625316,
+      "high_estimate_m": 2045.8893947344382,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -35.90663408337468
+    },
+    {
+      "rank": 148,
+      "county": "Bannock",
+      "window": "-1121_426",
+      "bottom": [
+        -1299355,
+        2288875
+      ],
+      "top": [
+        -1298805,
+        2288875
+      ],
+      "drop_m": 228.02105612892115,
+      "median_estimate_m": 173.68645340044102,
+      "p90_estimate_m": 212.2154114095808,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1889.8272890760834,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 149,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1305885,
+        2278835
+      ],
+      "top": [
+        -1305375,
+        2278965
+      ],
+      "drop_m": 227.7610546415915,
+      "median_estimate_m": 173.48840705779276,
+      "p90_estimate_m": 211.97343234178118,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2178.175679959806,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 150,
+      "county": "Bannock",
+      "window": "-1125_428",
+      "bottom": [
+        -1331695,
+        2318785
+      ],
+      "top": [
+        -1331665,
+        2318225
+      ],
+      "drop_m": 227.65240320935095,
+      "median_estimate_m": 173.40564592054028,
+      "p90_estimate_m": 211.87231225758978,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1907.2512846300199,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 151,
+      "county": "Bear Lake",
+      "window": "-1113_423",
+      "bottom": [
+        -1244705,
+        2252235
+      ],
+      "top": [
+        -1244175,
+        2251955
+      ],
+      "drop_m": 227.50079320948498,
+      "median_estimate_m": 173.2901627119989,
+      "p90_estimate_m": 211.73121134769323,
+      "upper_estimate_m": 30.427884714335505,
+      "high_estimate_m": 2327.2603291067417,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -19.572115285664495
+    },
+    {
+      "rank": 152,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1287655,
+        2236155
+      ],
+      "top": [
+        -1288155,
+        2235875
+      ],
+      "drop_m": 227.27729412859276,
+      "median_estimate_m": 173.1199207029606,
+      "p90_estimate_m": 211.52320446356413,
+      "upper_estimate_m": 20.045738001522523,
+      "high_estimate_m": 1864.2834160795148,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -29.954261998477477
+    },
+    {
+      "rank": 153,
+      "county": "Bannock",
+      "window": "-1121_426",
+      "bottom": [
+        -1299485,
+        2289435
+      ],
+      "top": [
+        -1299075,
+        2289215
+      ],
+      "drop_m": 227.1152012488701,
+      "median_estimate_m": 172.99645255541998,
+      "p90_estimate_m": 211.37234731141825,
+      "upper_estimate_m": 20.26737415330649,
+      "high_estimate_m": 1887.2359760442037,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -29.73262584669351
+    },
+    {
+      "rank": 154,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1294195,
+        2283725
+      ],
+      "top": [
+        -1293655,
+        2283795
+      ],
+      "drop_m": 226.88471522178952,
+      "median_estimate_m": 172.8208885032153,
+      "p90_estimate_m": 211.15783779246658,
+      "upper_estimate_m": 9.376737701302318,
+      "high_estimate_m": 2134.1939165878,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -40.62326229869768
+    },
+    {
+      "rank": 155,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1286725,
+        2224025
+      ],
+      "top": [
+        -1286265,
+        2223685
+      ],
+      "drop_m": 226.69954602137364,
+      "median_estimate_m": 172.67984283732272,
+      "p90_estimate_m": 210.98550389175688,
+      "upper_estimate_m": 4.702131743845939,
+      "high_estimate_m": 1889.085376333794,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -45.29786825615406
+    },
+    {
+      "rank": 156,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297725,
+        2279825
+      ],
+      "top": [
+        -1297245,
+        2280015
+      ],
+      "drop_m": 226.59157642704008,
+      "median_estimate_m": 172.59760106442138,
+      "p90_estimate_m": 210.8850183827859,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2274.212662364509,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 157,
+      "county": "Caribou",
+      "window": "-1119_424",
+      "bottom": [
+        -1291835,
+        2274075
+      ],
+      "top": [
+        -1292325,
+        2274145
+      ],
+      "drop_m": 226.46789425090628,
+      "median_estimate_m": 172.5033908239891,
+      "p90_estimate_m": 210.76990943478842,
+      "upper_estimate_m": 28.417690416462392,
+      "high_estimate_m": 2322.305184400304,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -21.582309583537608
+    },
+    {
+      "rank": 158,
+      "county": "Bannock",
+      "window": "-1125_428",
+      "bottom": [
+        -1332395,
+        2319895
+      ],
+      "top": [
+        -1332255,
+        2319325
+      ],
+      "drop_m": 226.22747849553753,
+      "median_estimate_m": 172.32026317516363,
+      "p90_estimate_m": 210.546158482569,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1820.7044831803207,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 159,
+      "county": "Caribou",
+      "window": "-1118_427",
+      "bottom": [
+        -1274455,
+        2299835
+      ],
+      "top": [
+        -1274875,
+        2299595
+      ],
+      "drop_m": 226.20315829883134,
+      "median_estimate_m": 172.30173818109682,
+      "p90_estimate_m": 210.52352407925036,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2139.7042027150474,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 160,
+      "county": "Caribou",
+      "window": "-1119_425",
+      "bottom": [
+        -1290595,
+        2275505
+      ],
+      "top": [
+        -1291025,
+        2275915
+      ],
+      "drop_m": 225.7091893670547,
+      "median_estimate_m": 171.92547594765736,
+      "p90_estimate_m": 210.06379539515348,
+      "upper_estimate_m": 43.312182352184664,
+      "high_estimate_m": 2170.538084897344,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -6.687817647815336
+    },
+    {
+      "rank": 161,
+      "county": "Caribou",
+      "window": "-1116_426",
+      "bottom": [
+        -1257945,
+        2291605
+      ],
+      "top": [
+        -1257675,
+        2291155
+      ],
+      "drop_m": 225.6914250841944,
+      "median_estimate_m": 171.9119446741005,
+      "p90_estimate_m": 210.0472624720121,
+      "upper_estimate_m": 6.807709381052973,
+      "high_estimate_m": 2252.4392104861736,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -43.19229061894703
+    },
+    {
+      "rank": 162,
+      "county": "Bannock",
+      "window": "-1122_428",
+      "bottom": [
+        -1309475,
+        2317215
+      ],
+      "top": [
+        -1309185,
+        2316905
+      ],
+      "drop_m": 225.6628207863232,
+      "median_estimate_m": 171.89015642728856,
+      "p90_estimate_m": 210.0206409268624,
+      "upper_estimate_m": 5.0756769707163585,
+      "high_estimate_m": 1867.2708511527626,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -44.92432302928364
+    },
+    {
+      "rank": 163,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1289385,
+        2232995
+      ],
+      "top": [
+        -1289745,
+        2232575
+      ],
+      "drop_m": 225.3364304672359,
+      "median_estimate_m": 171.64154089191248,
+      "p90_estimate_m": 209.7168748755112,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1793.5449996337413,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 164,
+      "county": "Bear Lake",
+      "window": "-1113_423",
+      "bottom": [
+        -1241755,
+        2244965
+      ],
+      "top": [
+        -1241275,
+        2245385
+      ],
+      "drop_m": 225.18159285341198,
+      "median_estimate_m": 171.52359916997403,
+      "p90_estimate_m": 209.57277007888774,
+      "upper_estimate_m": 9.431720657443293,
+      "high_estimate_m": 2341.737385133912,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -40.56827934255671
+    },
+    {
+      "rank": 165,
+      "county": "Bannock",
+      "window": "-1121_424",
+      "bottom": [
+        -1304115,
+        2274955
+      ],
+      "top": [
+        -1303605,
+        2274885
+      ],
+      "drop_m": 225.0927974730182,
+      "median_estimate_m": 171.4559626325386,
+      "p90_estimate_m": 209.49012969250657,
+      "upper_estimate_m": 33.82119985061263,
+      "high_estimate_m": 2188.7181999135764,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -16.17880014938737
+    },
+    {
+      "rank": 166,
+      "county": "Franklin",
+      "window": "-1121_422",
+      "bottom": [
+        -1308815,
+        2248665
+      ],
+      "top": [
+        -1309265,
+        2248945
+      ],
+      "drop_m": 225.07365856452589,
+      "median_estimate_m": 171.44138428966787,
+      "p90_estimate_m": 209.47231742811056,
+      "upper_estimate_m": 77.74346022753093,
+      "high_estimate_m": 1967.3594666416536,
+      "status": "block review",
+      "upper_margin_m": 27.74346022753093,
+      "original_trace": "upper high short",
+      "layouts": {
+        "Franklin-701": "estimated vertical short",
+        "Franklin-702": "estimated vertical short",
+        "Franklin-1375+Franklin-702": "centroid_only addition excluded",
+        "Franklin-2411+Franklin-702": "estimated vertical short",
+        "Franklin-5411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-701+Franklin-702": "estimated vertical short",
+        "Franklin-1375+Franklin-2411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-1375+Franklin-5411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-1375+Franklin-701+Franklin-702": "centroid_only addition excluded",
+        "Franklin-2411+Franklin-5411+Franklin-702": "centroid_only addition excluded",
+        "Franklin-2411+Franklin-701+Franklin-702": "centroid_only addition excluded",
+        "Franklin-5411+Franklin-701+Franklin-702": "centroid_only addition excluded",
+        "Franklin-2411+Franklin-5411": "centroid_only addition excluded",
+        "Franklin-1375+Franklin-2411+Franklin-5411": "centroid_only addition excluded",
+        "Franklin-2411": "estimated vertical short"
+      }
+    },
+    {
+      "rank": 167,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1293535,
+        2283245
+      ],
+      "top": [
+        -1293505,
+        2283835
+      ],
+      "drop_m": 225.03823371199906,
+      "median_estimate_m": 171.41440074217417,
+      "p90_estimate_m": 209.43934810597543,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2134.1939165878,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 168,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1293545,
+        2283245
+      ],
+      "top": [
+        -1293505,
+        2283825
+      ],
+      "drop_m": 224.61732815659138,
+      "median_estimate_m": 171.09379178449103,
+      "p90_estimate_m": 209.04761829329132,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2134.1939165878,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 169,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288245,
+        2218705
+      ],
+      "top": [
+        -1287645,
+        2218525
+      ],
+      "drop_m": 224.58888545196305,
+      "median_estimate_m": 171.07212662524705,
+      "p90_estimate_m": 209.02114714029003,
+      "upper_estimate_m": 13.804520978294477,
+      "high_estimate_m": 2166.6858251667823,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -36.19547902170552
+    },
+    {
+      "rank": 170,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1278395,
+        2244515
+      ],
+      "top": [
+        -1278575,
+        2244005
+      ],
+      "drop_m": 224.55967445525903,
+      "median_estimate_m": 171.04987624844438,
+      "p90_estimate_m": 208.99396095060882,
+      "upper_estimate_m": 60.77384097389245,
+      "high_estimate_m": 1986.8321427125345,
+      "status": "block review",
+      "upper_margin_m": 10.773840973892447,
+      "original_trace": "upper high short",
+      "layouts": {
+        "Franklin-3287": "estimated vertical short",
+        "Franklin-3282+Franklin-3287": "centroid_only addition excluded"
+      }
+    },
+    {
+      "rank": 171,
+      "county": "Bannock",
+      "window": "-1121_424",
+      "bottom": [
+        -1304105,
+        2274985
+      ],
+      "top": [
+        -1303595,
+        2274885
+      ],
+      "drop_m": 224.4416949377544,
+      "median_estimate_m": 170.96000979348995,
+      "p90_estimate_m": 208.88415937232392,
+      "upper_estimate_m": 33.82119985061263,
+      "high_estimate_m": 2190.514310805933,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -16.17880014938737
+    },
+    {
+      "rank": 172,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1289125,
+        2234915
+      ],
+      "top": [
+        -1288715,
+        2235225
+      ],
+      "drop_m": 224.32291711336325,
+      "median_estimate_m": 170.86953525832485,
+      "p90_estimate_m": 208.77361482307293,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1885.3311082096586,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 173,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1284135,
+        2232545
+      ],
+      "top": [
+        -1284565,
+        2233015
+      ],
+      "drop_m": 223.94275651188514,
+      "median_estimate_m": 170.57996223505114,
+      "p90_estimate_m": 208.41980566257692,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2045.8893947344382,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 174,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1289365,
+        2224315
+      ],
+      "top": [
+        -1289285,
+        2223865
+      ],
+      "drop_m": 223.8455159887967,
+      "median_estimate_m": 170.50589292816886,
+      "p90_estimate_m": 208.32930552209328,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 175,
+      "county": "Caribou",
+      "window": "-1118_427",
+      "bottom": [
+        -1274465,
+        2299855
+      ],
+      "top": [
+        -1274865,
+        2299615
+      ],
+      "drop_m": 223.47786774153178,
+      "median_estimate_m": 170.22585071956587,
+      "p90_estimate_m": 207.98714140193752,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2139.7042027150474,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 176,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288745,
+        2224115
+      ],
+      "top": [
+        -1289235,
+        2223905
+      ],
+      "drop_m": 223.47009409069324,
+      "median_estimate_m": 170.2199294337555,
+      "p90_estimate_m": 207.97990659415765,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 177,
+      "county": "Bannock",
+      "window": "-1121_424",
+      "bottom": [
+        -1303885,
+        2271185
+      ],
+      "top": [
+        -1303485,
+        2271595
+      ],
+      "drop_m": 223.39271423830746,
+      "median_estimate_m": 170.1609882449298,
+      "p90_estimate_m": 207.90789045017675,
+      "upper_estimate_m": 27.589268901643663,
+      "high_estimate_m": 2124.0814768626333,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -22.410731098356337
+    },
+    {
+      "rank": 178,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1290895,
+        2224615
+      ],
+      "top": [
+        -1290475,
+        2224395
+      ],
+      "drop_m": 223.3116097948871,
+      "median_estimate_m": 170.0992099891325,
+      "p90_estimate_m": 207.83240789115436,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1673.9845413215837,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 179,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1278985,
+        2246685
+      ],
+      "top": [
+        -1279525,
+        2246905
+      ],
+      "drop_m": 223.2355099648289,
+      "median_estimate_m": 170.04124380911574,
+      "p90_estimate_m": 207.76158304270322,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2045.639331845745,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 180,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1295545,
+        2284005
+      ],
+      "top": [
+        -1295985,
+        2283845
+      ],
+      "drop_m": 223.00397268479765,
+      "median_estimate_m": 169.86487900456066,
+      "p90_estimate_m": 207.5460951400829,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2367.34682780247,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 181,
+      "county": "Bannock",
+      "window": "-1121_423",
+      "bottom": [
+        -1309105,
+        2258735
+      ],
+      "top": [
+        -1309615,
+        2258645
+      ],
+      "drop_m": 222.77636587472261,
+      "median_estimate_m": 169.6915080874934,
+      "p90_estimate_m": 207.33426526059853,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1939.4055164259842,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 182,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1277885,
+        2245555
+      ],
+      "top": [
+        -1277715,
+        2245115
+      ],
+      "drop_m": 222.70289767502527,
+      "median_estimate_m": 169.63554645281027,
+      "p90_estimate_m": 207.26588962683476,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1927.698997371931,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 183,
+      "county": "Caribou",
+      "window": "-1117_426",
+      "bottom": [
+        -1273585,
+        2283495
+      ],
+      "top": [
+        -1273105,
+        2283705
+      ],
+      "drop_m": 222.48629735971713,
+      "median_estimate_m": 169.47055931868343,
+      "p90_estimate_m": 207.06430330930377,
+      "upper_estimate_m": 29.58996532731271,
+      "high_estimate_m": 2190.3923681163883,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -20.41003467268729
+    },
+    {
+      "rank": 184,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1304575,
+        2283945
+      ],
+      "top": [
+        -1305155,
+        2283975
+      ],
+      "drop_m": 222.3689413437976,
+      "median_estimate_m": 169.38116779258354,
+      "p90_estimate_m": 206.95508201359291,
+      "upper_estimate_m": 7.242360663289219,
+      "high_estimate_m": 2185.81517112208,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -42.75763933671078
+    },
+    {
+      "rank": 185,
+      "county": "Franklin",
+      "window": "-1118_423",
+      "bottom": [
+        -1283455,
+        2253405
+      ],
+      "top": [
+        -1283155,
+        2252985
+      ],
+      "drop_m": 222.05329808740657,
+      "median_estimate_m": 169.14073842753697,
+      "p90_estimate_m": 206.66131807507398,
+      "upper_estimate_m": 14.650542986155415,
+      "high_estimate_m": 1921.200994463459,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -35.349457013844585
+    },
+    {
+      "rank": 186,
+      "county": "Caribou",
+      "window": "-1119_429",
+      "bottom": [
+        -1281725,
+        2320535
+      ],
+      "top": [
+        -1281225,
+        2320795
+      ],
+      "drop_m": 221.96736541684277,
+      "median_estimate_m": 169.0752824515195,
+      "p90_estimate_m": 206.5813419652058,
+      "upper_estimate_m": 6.879965345949586,
+      "high_estimate_m": 2224.530011670647,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -43.120034654050414
+    },
+    {
+      "rank": 187,
+      "county": "Bannock",
+      "window": "-1124_427",
+      "bottom": [
+        -1323115,
+        2303725
+      ],
+      "top": [
+        -1323215,
+        2303285
+      ],
+      "drop_m": 221.87695624608727,
+      "median_estimate_m": 169.00641667004308,
+      "p90_estimate_m": 206.4971996509266,
+      "upper_estimate_m": 163.90307547483053,
+      "high_estimate_m": 2442.9312294603515,
+      "status": "block review",
+      "upper_margin_m": 113.90307547483053,
+      "original_trace": "trace unavailable",
+      "layouts": {
+        "Bannock-5118": "no_R0_floor",
+        "Bannock-5116+Bannock-5118": "empty or multipart",
+        "Bannock-5116": "no_R0_floor"
+      }
+    },
+    {
+      "rank": 188,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1304535,
+        2283675
+      ],
+      "top": [
+        -1305095,
+        2283845
+      ],
+      "drop_m": 221.73883110369275,
+      "median_estimate_m": 168.90120504390987,
+      "p90_estimate_m": 206.36864887400762,
+      "upper_estimate_m": 12.190520575424216,
+      "high_estimate_m": 2185.81517112208,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -37.809479424575784
+    },
+    {
+      "rank": 189,
+      "county": "Caribou",
+      "window": "-1119_429",
+      "bottom": [
+        -1282115,
+        2320615
+      ],
+      "top": [
+        -1281615,
+        2320855
+      ],
+      "drop_m": 221.67904426495033,
+      "median_estimate_m": 168.85566467076416,
+      "p90_estimate_m": 206.31300625575125,
+      "upper_estimate_m": 32.54818943176906,
+      "high_estimate_m": 2224.530011670647,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -17.45181056823094
+    },
+    {
+      "rank": 190,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1290475,
+        2227785
+      ],
+      "top": [
+        -1289975,
+        2227995
+      ],
+      "drop_m": 221.62136709665447,
+      "median_estimate_m": 168.81173125964168,
+      "p90_estimate_m": 206.2593270727554,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1806.3127439349414,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 191,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1290475,
+        2227645
+      ],
+      "top": [
+        -1290035,
+        2227925
+      ],
+      "drop_m": 221.07871439359542,
+      "median_estimate_m": 168.39838599660948,
+      "p90_estimate_m": 205.75428921095772,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1806.3127439349414,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 192,
+      "county": "Bannock",
+      "window": "-1124_427",
+      "bottom": [
+        -1323075,
+        2303615
+      ],
+      "top": [
+        -1323195,
+        2303205
+      ],
+      "drop_m": 220.87249354150435,
+      "median_estimate_m": 168.2413050277508,
+      "p90_estimate_m": 205.56236288752646,
+      "upper_estimate_m": 131.7586391383752,
+      "high_estimate_m": 2442.9312294603515,
+      "status": "block review",
+      "upper_margin_m": 81.7586391383752,
+      "original_trace": "trace unavailable",
+      "layouts": {
+        "Bannock-5116+Bannock-5118": "empty or multipart",
+        "Bannock-5116": "no_R0_floor",
+        "Bannock-45988": "ownership_unverified"
+      }
+    },
+    {
+      "rank": 193,
+      "county": "Bear Lake",
+      "window": "-1115_424",
+      "bottom": [
+        -1259065,
+        2265995
+      ],
+      "top": [
+        -1259515,
+        2265675
+      ],
+      "drop_m": 220.4912686646917,
+      "median_estimate_m": 167.95092133281616,
+      "p90_estimate_m": 205.2075632236453,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2231.498077127517,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 194,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1288465,
+        2236215
+      ],
+      "top": [
+        -1288735,
+        2235845
+      ],
+      "drop_m": 220.31034145693138,
+      "median_estimate_m": 167.81310684509725,
+      "p90_estimate_m": 205.039177275076,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1885.3473934626484,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 195,
+      "county": "Caribou",
+      "window": "-1119_426",
+      "bottom": [
+        -1287505,
+        2289055
+      ],
+      "top": [
+        -1287955,
+        2288725
+      ],
+      "drop_m": 220.28125641264614,
+      "median_estimate_m": 167.79095240780686,
+      "p90_estimate_m": 205.01210830721996,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1939.6722106004554,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 196,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1279775,
+        2247615
+      ],
+      "top": [
+        -1279625,
+        2247075
+      ],
+      "drop_m": 220.25580977060463,
+      "median_estimate_m": 167.77156938642202,
+      "p90_estimate_m": 204.98842553992858,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2045.639331845745,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 197,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1290655,
+        2237685
+      ],
+      "top": [
+        -1290505,
+        2237165
+      ],
+      "drop_m": 220.08497603193337,
+      "median_estimate_m": 167.6414432187133,
+      "p90_estimate_m": 204.82943341547207,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1825.8983616388805,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 198,
+      "county": "Caribou",
+      "window": "-1117_426",
+      "bottom": [
+        -1273645,
+        2283825
+      ],
+      "top": [
+        -1273075,
+        2283895
+      ],
+      "drop_m": 220.06596944351622,
+      "median_estimate_m": 167.62696566567737,
+      "p90_estimate_m": 204.81174429917328,
+      "upper_estimate_m": 14.088674481944963,
+      "high_estimate_m": 2190.3923681163883,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -35.91132551805504
+    },
+    {
+      "rank": 199,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1305085,
+        2279775
+      ],
+      "top": [
+        -1304485,
+        2279925
+      ],
+      "drop_m": 220.02391304945195,
+      "median_estimate_m": 167.59493079112744,
+      "p90_estimate_m": 204.7726031114239,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2256.6024640084447,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 200,
+      "county": "Bannock",
+      "window": "-1121_426",
+      "bottom": [
+        -1299535,
+        2289225
+      ],
+      "top": [
+        -1299075,
+        2289205
+      ],
+      "drop_m": 219.8221251839509,
+      "median_estimate_m": 167.4412264828801,
+      "p90_estimate_m": 204.584802495017,
+      "upper_estimate_m": 20.26737415330649,
+      "high_estimate_m": 1887.2359760442037,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -29.73262584669351
+    },
+    {
+      "rank": 201,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1279925,
+        2248285
+      ],
+      "top": [
+        -1279515,
+        2247965
+      ],
+      "drop_m": 219.42451203518158,
+      "median_estimate_m": 167.13835963888093,
+      "p90_estimate_m": 204.2147505384984,
+      "upper_estimate_m": 29.893266376317797,
+      "high_estimate_m": 2041.0853226542931,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -20.106733623682203
+    },
+    {
+      "rank": 202,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1305055,
+        2279885
+      ],
+      "top": [
+        -1304485,
+        2279945
+      ],
+      "drop_m": 219.36735034526487,
+      "median_estimate_m": 167.0948188740035,
+      "p90_estimate_m": 204.16155110267226,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2255.9944126183486,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 203,
+      "county": "Franklin",
+      "window": "-1119_422",
+      "bottom": [
+        -1291845,
+        2247645
+      ],
+      "top": [
+        -1291485,
+        2247275
+      ],
+      "drop_m": 219.10296256456627,
+      "median_estimate_m": 166.8934314375468,
+      "p90_estimate_m": 203.91548978445394,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1763.3805483304025,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 204,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1305895,
+        2278835
+      ],
+      "top": [
+        -1305665,
+        2279255
+      ],
+      "drop_m": 219.054954754989,
+      "median_estimate_m": 166.8568632963297,
+      "p90_estimate_m": 203.87080971309004,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2168.3311885708486,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 205,
+      "county": "Bannock",
+      "window": "-1120_426",
+      "bottom": [
+        -1296505,
+        2289015
+      ],
+      "top": [
+        -1296205,
+        2288545
+      ],
+      "drop_m": 218.88497562398652,
+      "median_estimate_m": 166.7273880938325,
+      "p90_estimate_m": 203.71261295780292,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1847.0244446565332,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 206,
+      "county": "Bannock",
+      "window": "-1121_426",
+      "bottom": [
+        -1299235,
+        2288375
+      ],
+      "top": [
+        -1298705,
+        2288435
+      ],
+      "drop_m": 218.73825714369377,
+      "median_estimate_m": 166.61563081613644,
+      "p90_estimate_m": 203.5760645039658,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1904.0313648855945,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 207,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1279975,
+        2246055
+      ],
+      "top": [
+        -1279715,
+        2246465
+      ],
+      "drop_m": 218.66502334719212,
+      "median_estimate_m": 166.5598477292612,
+      "p90_estimate_m": 203.5079070253648,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2029.5032560675056,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 208,
+      "county": "Caribou",
+      "window": "-1116_427",
+      "bottom": [
+        -1257965,
+        2300285
+      ],
+      "top": [
+        -1257485,
+        2300175
+      ],
+      "drop_m": 218.53249050576733,
+      "median_estimate_m": 166.45889582781427,
+      "p90_estimate_m": 203.38456091011682,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2167.7662095275105,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 209,
+      "county": "Bear Lake",
+      "window": "-1113_424",
+      "bottom": [
+        -1244715,
+        2260065
+      ],
+      "top": [
+        -1244395,
+        2260435
+      ],
+      "drop_m": 218.29912813513965,
+      "median_estimate_m": 166.28114082922096,
+      "p90_estimate_m": 203.16737442597795,
+      "upper_estimate_m": 33.03415915466576,
+      "high_estimate_m": 2380.2305468440286,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -16.96584084533424
+    },
+    {
+      "rank": 210,
+      "county": "Franklin",
+      "window": "-1119_423",
+      "bottom": [
+        -1288305,
+        2257635
+      ],
+      "top": [
+        -1288035,
+        2257905
+      ],
+      "drop_m": 218.25598713484646,
+      "median_estimate_m": 166.24827979671687,
+      "p90_estimate_m": 203.1272238132176,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1941.8262418434642,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 211,
+      "county": "Bannock",
+      "window": "-1121_423",
+      "bottom": [
+        -1309255,
+        2255705
+      ],
+      "top": [
+        -1309765,
+        2255535
+      ],
+      "drop_m": 218.2470928981079,
+      "median_estimate_m": 166.2415049467927,
+      "p90_estimate_m": 203.1189460947442,
+      "upper_estimate_m": 100.06409192965725,
+      "high_estimate_m": 2089.31503896769,
+      "status": "block review",
+      "upper_margin_m": 50.06409192965725,
+      "original_trace": "multiple records",
+      "layouts": {
+        "Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9591": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9492+Bannock-9592": "floor_near_miss",
+        "Bannock-9479+Bannock-9589+Bannock-9592": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9591": "floor_near_miss",
+        "Bannock-9479": "floor_near_miss",
+        "Bannock-9481": "floor_near_miss",
+        "Bannock-9478+Bannock-9479": "floor_near_miss",
+        "Bannock-9479+Bannock-9492": "floor_near_miss",
+        "Bannock-9481+Bannock-9482": "floor_near_miss",
+        "Bannock-9478+Bannock-9479+Bannock-9492": "floor_near_miss",
+        "Bannock-9481+Bannock-9482+Bannock-9483": "floor_near_miss"
+      }
+    },
+    {
+      "rank": 212,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297305,
+        2282165
+      ],
+      "top": [
+        -1296825,
+        2281935
+      ],
+      "drop_m": 218.18330074706228,
+      "median_estimate_m": 166.19291367781955,
+      "p90_estimate_m": 203.05957579882207,
+      "upper_estimate_m": 7.197340984570928,
+      "high_estimate_m": 2405.806527711045,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -42.80265901542907
+    },
+    {
+      "rank": 213,
+      "county": "Bear Lake",
+      "window": "-1115_424",
+      "bottom": [
+        -1257865,
+        2265905
+      ],
+      "top": [
+        -1258095,
+        2265505
+      ],
+      "drop_m": 217.8633391221806,
+      "median_estimate_m": 165.9491949581829,
+      "p90_estimate_m": 202.761792826441,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2131.509511627515,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 214,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1289595,
+        2222895
+      ],
+      "top": [
+        -1289385,
+        2223295
+      ],
+      "drop_m": 217.8571694542411,
+      "median_estimate_m": 165.9444954459481,
+      "p90_estimate_m": 202.75605081891646,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 215,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288025,
+        2219115
+      ],
+      "top": [
+        -1287615,
+        2218715
+      ],
+      "drop_m": 217.85099865513007,
+      "median_estimate_m": 165.93979507208599,
+      "p90_estimate_m": 202.75030775862936,
+      "upper_estimate_m": 7.118287492809486,
+      "high_estimate_m": 2123.531278812404,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -42.881712507190514
+    },
+    {
+      "rank": 216,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297235,
+        2282835
+      ],
+      "top": [
+        -1296725,
+        2282645
+      ],
+      "drop_m": 217.75465236676155,
+      "median_estimate_m": 165.8664069148293,
+      "p90_estimate_m": 202.66063986755378,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2282.738647200937,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 217,
+      "county": "Caribou",
+      "window": "-1114_427",
+      "bottom": [
+        -1246785,
+        2297105
+      ],
+      "top": [
+        -1246455,
+        2297375
+      ],
+      "drop_m": 217.49133050121327,
+      "median_estimate_m": 165.66583139910142,
+      "p90_estimate_m": 202.41557057886988,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2226.2989633764237,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 218,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1280265,
+        2246715
+      ],
+      "top": [
+        -1279735,
+        2246795
+      ],
+      "drop_m": 217.36922500894707,
+      "median_estimate_m": 165.57282213823547,
+      "p90_estimate_m": 202.3019290243724,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2045.639331845745,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 219,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1289095,
+        2229835
+      ],
+      "top": [
+        -1288685,
+        2230015
+      ],
+      "drop_m": 217.33533908899608,
+      "median_estimate_m": 165.54701081468306,
+      "p90_estimate_m": 202.27039196123678,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1804.6536395458506,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 220,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257715,
+        2283675
+      ],
+      "top": [
+        -1257235,
+        2283905
+      ],
+      "drop_m": 217.30429808165582,
+      "median_estimate_m": 165.52336649618707,
+      "p90_estimate_m": 202.24150261103767,
+      "upper_estimate_m": 7.513305933790434,
+      "high_estimate_m": 2234.61762123203,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -42.486694066209566
+    },
+    {
+      "rank": 221,
+      "county": "Bannock",
+      "window": "-1121_426",
+      "bottom": [
+        -1299445,
+        2289065
+      ],
+      "top": [
+        -1299005,
+        2289095
+      ],
+      "drop_m": 217.16338881357592,
+      "median_estimate_m": 165.41603416714895,
+      "p90_estimate_m": 202.11036069456443,
+      "upper_estimate_m": 13.13997039492915,
+      "high_estimate_m": 1887.2359760442037,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -36.86002960507085
+    },
+    {
+      "rank": 222,
+      "county": "Caribou",
+      "window": "-1111_426",
+      "bottom": [
+        -1224645,
+        2283025
+      ],
+      "top": [
+        -1224065,
+        2282975
+      ],
+      "drop_m": 217.00443335977616,
+      "median_estimate_m": 165.2949558356657,
+      "p90_estimate_m": 201.9624234926385,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2267.943669850837,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 223,
+      "county": "Caribou",
+      "window": "-1115_429",
+      "bottom": [
+        -1247845,
+        2322725
+      ],
+      "top": [
+        -1248125,
+        2322355
+      ],
+      "drop_m": 216.65071432875902,
+      "median_estimate_m": 165.02552368303645,
+      "p90_estimate_m": 201.63322306279633,
+      "upper_estimate_m": 43.383444519507066,
+      "high_estimate_m": 2389.500171551454,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -6.616555480492934
+    },
+    {
+      "rank": 224,
+      "county": "Caribou",
+      "window": "-1115_426",
+      "bottom": [
+        -1257615,
+        2284235
+      ],
+      "top": [
+        -1257285,
+        2284545
+      ],
+      "drop_m": 216.58344489073852,
+      "median_estimate_m": 164.97428372164703,
+      "p90_estimate_m": 201.57061651361545,
+      "upper_estimate_m": 4.973681484823828,
+      "high_estimate_m": 2270.059496221277,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -45.02631851517617
+    },
+    {
+      "rank": 225,
+      "county": "Bannock",
+      "window": "-1121_424",
+      "bottom": [
+        -1301535,
+        2275445
+      ],
+      "top": [
+        -1301495,
+        2275955
+      ],
+      "drop_m": 216.36782091434543,
+      "median_estimate_m": 164.8100402769248,
+      "p90_estimate_m": 201.36993885850382,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2381.356738029915,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 226,
+      "county": "Caribou",
+      "window": "-1115_427",
+      "bottom": [
+        -1254665,
+        2293815
+      ],
+      "top": [
+        -1255265,
+        2293825
+      ],
+      "drop_m": 215.86983452506638,
+      "median_estimate_m": 164.43071789650978,
+      "p90_estimate_m": 200.90647119340593,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2245.461914989206,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 227,
+      "county": "Bannock",
+      "window": "-1124_424",
+      "bottom": [
+        -1329265,
+        2280705
+      ],
+      "top": [
+        -1329485,
+        2280265
+      ],
+      "drop_m": 215.7046046558046,
+      "median_estimate_m": 164.3048602653107,
+      "p90_estimate_m": 200.75269449717524,
+      "upper_estimate_m": 11.567816035378655,
+      "high_estimate_m": 2063.2215854195556,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -38.432183964621345
+    },
+    {
+      "rank": 228,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288855,
+        2223265
+      ],
+      "top": [
+        -1289295,
+        2223485
+      ],
+      "drop_m": 215.25960039125948,
+      "median_estimate_m": 163.96589502337616,
+      "p90_estimate_m": 200.33853641597565,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1848.686992027926,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 229,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1290475,
+        2227885
+      ],
+      "top": [
+        -1289965,
+        2228015
+      ],
+      "drop_m": 215.25876598654008,
+      "median_estimate_m": 163.96525944700056,
+      "p90_estimate_m": 200.33775984935582,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1806.3127439349414,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 230,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297315,
+        2282185
+      ],
+      "top": [
+        -1296805,
+        2282005
+      ],
+      "drop_m": 214.20585675896018,
+      "median_estimate_m": 163.1632454900634,
+      "p90_estimate_m": 199.3578347112954,
+      "upper_estimate_m": 7.197340984570928,
+      "high_estimate_m": 2400.146521780233,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -42.80265901542907
+    },
+    {
+      "rank": 231,
+      "county": "Caribou",
+      "window": "-1116_429",
+      "bottom": [
+        -1254615,
+        2314425
+      ],
+      "top": [
+        -1254205,
+        2314815
+      ],
+      "drop_m": 214.14178521635063,
+      "median_estimate_m": 163.11444140508686,
+      "p90_estimate_m": 199.2982043902831,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2100.5919529233897,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 232,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1297155,
+        2284045
+      ],
+      "top": [
+        -1296625,
+        2283855
+      ],
+      "drop_m": 213.92633918490083,
+      "median_estimate_m": 162.9503335032247,
+      "p90_estimate_m": 199.097692345576,
+      "upper_estimate_m": 28.210121710075782,
+      "high_estimate_m": 2341.6782705521077,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -21.789878289924218
+    },
+    {
+      "rank": 233,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1306785,
+        2279855
+      ],
+      "top": [
+        -1306225,
+        2279675
+      ],
+      "drop_m": 213.902742520042,
+      "median_estimate_m": 162.9323596322981,
+      "p90_estimate_m": 199.07573132133587,
+      "upper_estimate_m": 25.631359113342114,
+      "high_estimate_m": 2145.46250151698,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -24.368640886657886
+    },
+    {
+      "rank": 234,
+      "county": "Franklin",
+      "window": "-1118_419",
+      "bottom": [
+        -1288555,
+        2218015
+      ],
+      "top": [
+        -1288125,
+        2217705
+      ],
+      "drop_m": 213.75965473103884,
+      "median_estimate_m": 162.82336789697862,
+      "p90_estimate_m": 198.9425618916064,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2085.4482514313872,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 235,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1289255,
+        2232815
+      ],
+      "top": [
+        -1289565,
+        2232455
+      ],
+      "drop_m": 213.27862413220078,
+      "median_estimate_m": 162.45696095146374,
+      "p90_estimate_m": 198.4948746991776,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1742.8502539552806,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 236,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1287235,
+        2229065
+      ],
+      "top": [
+        -1287775,
+        2229095
+      ],
+      "drop_m": 213.22212817429659,
+      "median_estimate_m": 162.4139272828788,
+      "p90_estimate_m": 198.44229484908323,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1728.5376948554538,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 237,
+      "county": "Caribou",
+      "window": "-1119_429",
+      "bottom": [
+        -1281915,
+        2320495
+      ],
+      "top": [
+        -1281585,
+        2320855
+      ],
+      "drop_m": 213.03661205689673,
+      "median_estimate_m": 162.27261736603683,
+      "p90_estimate_m": 198.26963807849594,
+      "upper_estimate_m": 32.54818943176906,
+      "high_estimate_m": 2224.530011670647,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -17.45181056823094
+    },
+    {
+      "rank": 238,
+      "county": "Bear Lake",
+      "window": "-1115_424",
+      "bottom": [
+        -1259665,
+        2266005
+      ],
+      "top": [
+        -1259975,
+        2265675
+      ],
+      "drop_m": 213.00836656355614,
+      "median_estimate_m": 162.2511024250653,
+      "p90_estimate_m": 198.24335046676612,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2314.653276745291,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 239,
+      "county": "Caribou",
+      "window": "-1118_427",
+      "bottom": [
+        -1278075,
+        2303825
+      ],
+      "top": [
+        -1277695,
+        2303605
+      ],
+      "drop_m": 212.86393174417572,
+      "median_estimate_m": 162.14108464007825,
+      "p90_estimate_m": 198.10892737822752,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2062.089101116991,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 240,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1301445,
+        2282885
+      ],
+      "top": [
+        -1301075,
+        2282565
+      ],
+      "drop_m": 212.8140998809895,
+      "median_estimate_m": 162.103127094709,
+      "p90_estimate_m": 198.06254969045207,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1946.1371879021422,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 241,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1305615,
+        2278485
+      ],
+      "top": [
+        -1305285,
+        2278845
+      ],
+      "drop_m": 212.79796015679585,
+      "median_estimate_m": 162.0908332675439,
+      "p90_estimate_m": 198.04752871709138,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2176.369074586577,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 242,
+      "county": "Franklin",
+      "window": "-1118_421",
+      "bottom": [
+        -1290695,
+        2238045
+      ],
+      "top": [
+        -1290355,
+        2237685
+      ],
+      "drop_m": 212.79520381092698,
+      "median_estimate_m": 162.08873372486818,
+      "p90_estimate_m": 198.04496343175117,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1799.2431762922845,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 243,
+      "county": "Caribou",
+      "window": "-1114_427",
+      "bottom": [
+        -1246885,
+        2295755
+      ],
+      "top": [
+        -1246305,
+        2295825
+      ],
+      "drop_m": 212.72698747159257,
+      "median_estimate_m": 162.03677249705834,
+      "p90_estimate_m": 197.98147561723758,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2247.639458984741,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 244,
+      "county": "Bear Lake",
+      "window": "-1113_424",
+      "bottom": [
+        -1244695,
+        2260095
+      ],
+      "top": [
+        -1244385,
+        2260455
+      ],
+      "drop_m": 212.54671149024443,
+      "median_estimate_m": 161.89945405653702,
+      "p90_estimate_m": 197.81369575427865,
+      "upper_estimate_m": 33.03415915466576,
+      "high_estimate_m": 2380.2305468440286,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -16.96584084533424
+    },
+    {
+      "rank": 245,
+      "county": "Franklin",
+      "window": "-1117_422",
+      "bottom": [
+        -1279775,
+        2247605
+      ],
+      "top": [
+        -1279675,
+        2247055
+      ],
+      "drop_m": 212.50744660588043,
+      "median_estimate_m": 161.8695455093873,
+      "p90_estimate_m": 197.77715257826358,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2045.639331845745,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 246,
+      "county": "Bannock",
+      "window": "-1121_424",
+      "bottom": [
+        -1305385,
+        2275685
+      ],
+      "top": [
+        -1305205,
+        2276215
+      ],
+      "drop_m": 212.50046297024755,
+      "median_estimate_m": 161.86422598791194,
+      "p90_estimate_m": 197.77065302452007,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2112.745779862055,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 247,
+      "county": "Caribou",
+      "window": "-1116_427",
+      "bottom": [
+        -1260175,
+        2294215
+      ],
+      "top": [
+        -1259645,
+        2293945
+      ],
+      "drop_m": 212.4173540093118,
+      "median_estimate_m": 161.80092086637717,
+      "p90_estimate_m": 197.69330489432443,
+      "upper_estimate_m": 4.924795762939539,
+      "high_estimate_m": 2171.497710102286,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -45.07520423706046
+    },
+    {
+      "rank": 248,
+      "county": "Franklin",
+      "window": "-1117_423",
+      "bottom": [
+        -1279665,
+        2253745
+      ],
+      "top": [
+        -1279095,
+        2253725
+      ],
+      "drop_m": 212.3998680777213,
+      "median_estimate_m": 161.78760161641878,
+      "p90_estimate_m": 197.67703102808878,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1876.1411501233467,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 249,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1288155,
+        2218245
+      ],
+      "top": [
+        -1287625,
+        2218525
+      ],
+      "drop_m": 212.24457068498555,
+      "median_estimate_m": 161.6693096752072,
+      "p90_estimate_m": 197.5324983228652,
+      "upper_estimate_m": 19.894235435575865,
+      "high_estimate_m": 2174.5247741108624,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -30.105764564424135
+    },
+    {
+      "rank": 250,
+      "county": "Bear Lake",
+      "window": "-1115_421",
+      "bottom": [
+        -1260965,
+        2226865
+      ],
+      "top": [
+        -1260845,
+        2226365
+      ],
+      "drop_m": 212.0676334630059,
+      "median_estimate_m": 161.53453440891425,
+      "p90_estimate_m": 197.36782578782154,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2059.4768172732915,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 251,
+      "county": "Bannock",
+      "window": "-1122_426",
+      "bottom": [
+        -1308635,
+        2292765
+      ],
+      "top": [
+        -1308605,
+        2293155
+      ],
+      "drop_m": 211.92741235351195,
+      "median_estimate_m": 161.42772625876646,
+      "p90_estimate_m": 197.23732432911967,
+      "upper_estimate_m": 4.853684274022044,
+      "high_estimate_m": 1747.800213844583,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -45.146315725977956
+    },
+    {
+      "rank": 252,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1306155,
+        2279285
+      ],
+      "top": [
+        -1305695,
+        2279345
+      ],
+      "drop_m": 211.8416267899263,
+      "median_estimate_m": 161.3623823359503,
+      "p90_estimate_m": 197.15748512927385,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2169.3143901649,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 253,
+      "county": "Caribou",
+      "window": "-1119_425",
+      "bottom": [
+        -1286165,
+        2284895
+      ],
+      "top": [
+        -1286705,
+        2284815
+      ],
+      "drop_m": 211.75217853615845,
+      "median_estimate_m": 161.29424849680598,
+      "p90_estimate_m": 197.0742371244822,
+      "upper_estimate_m": 46.79267336841076,
+      "high_estimate_m": 2055.0223070793622,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -3.2073266315892397
+    },
+    {
+      "rank": 254,
+      "county": "Bear Lake",
+      "window": "-1113_421",
+      "bottom": [
+        -1247515,
+        2231685
+      ],
+      "top": [
+        -1247105,
+        2231415
+      ],
+      "drop_m": 211.65870412141953,
+      "median_estimate_m": 161.22304788114658,
+      "p90_estimate_m": 196.9872420385158,
+      "upper_estimate_m": 10.605357519340032,
+      "high_estimate_m": 2161.8692168896546,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -39.39464248065997
+    },
+    {
+      "rank": 255,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1295525,
+        2284245
+      ],
+      "top": [
+        -1295935,
+        2284025
+      ],
+      "drop_m": 211.6030047925724,
+      "median_estimate_m": 161.18062101474888,
+      "p90_estimate_m": 196.93540359785945,
+      "upper_estimate_m": 14.401916692031136,
+      "high_estimate_m": 2367.34682780247,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -35.598083307968864
+    },
+    {
+      "rank": 256,
+      "county": "Caribou",
+      "window": "-1116_429",
+      "bottom": [
+        -1254615,
+        2314445
+      ],
+      "top": [
+        -1254205,
+        2314825
+      ],
+      "drop_m": 211.5475275267729,
+      "median_estimate_m": 161.138363296516,
+      "p90_estimate_m": 196.88377182759496,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2100.5919529233897,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 257,
+      "county": "Bannock",
+      "window": "-1120_425",
+      "bottom": [
+        -1292985,
+        2284445
+      ],
+      "top": [
+        -1292485,
+        2284235
+      ],
+      "drop_m": 211.48260285844754,
+      "median_estimate_m": 161.0889093751498,
+      "p90_estimate_m": 196.82334751664226,
+      "upper_estimate_m": 36.42237616315515,
+      "high_estimate_m": 2233.3238830612186,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -13.57762383684485
+    },
+    {
+      "rank": 258,
+      "county": "Franklin",
+      "window": "-1118_420",
+      "bottom": [
+        -1290545,
+        2226725
+      ],
+      "top": [
+        -1290145,
+        2227075
+      ],
+      "drop_m": 211.40099822878233,
+      "median_estimate_m": 161.02675012131496,
+      "p90_estimate_m": 196.74739944258573,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 1713.0848020954193,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    },
+    {
+      "rank": 259,
+      "county": "Bannock",
+      "window": "-1121_425",
+      "bottom": [
+        -1305035,
+        2279605
+      ],
+      "top": [
+        -1304525,
+        2279295
+      ],
+      "drop_m": 211.3299732691985,
+      "median_estimate_m": 160.97264953278838,
+      "p90_estimate_m": 196.68129769183375,
+      "upper_estimate_m": 0.0,
+      "high_estimate_m": 2256.9961092367184,
+      "status": "upper rise below 50 m",
+      "upper_margin_m": -50.0
+    }
+  ]
+}

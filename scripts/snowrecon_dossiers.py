@@ -54,6 +54,7 @@ SOURCES = {
     "recovery121": "locations",
     "baker122": "locations",
     "eor123": "locations",
+    "ends128": "locations",
     "audit82": "audit blocks.layouts regional.layouts",
     "bitterroot80": "report near",
     "corners97": "layouts",

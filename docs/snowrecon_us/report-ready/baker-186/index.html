@@ -40,6 +40,7 @@ summary{padding:.7em 0;cursor:pointer;font-weight:bold}li{margin-bottom:.55em}
 <h2>Winter approach</h2>
 <p>The measured stop is 75.924843 m from a TIGER local road. Oregon’s All Public Roads inventory maps a Wallowa-Whitman segment 51.591244 m away. Neither gap is a route or a documented right. Public passage and winter service remain unknown.</p>
 <p>The separate TIGER network check follows 15.017 km from the mapped road to a highway-class line. Agency overlap within 20 m is a proximity check. The EDW and MVUM retries failed. ODOT district 13 covers the approach. Only the final segment meets a mapped maintenance line (unit 5301, highway 410). Road-of-record status, winter service level and over-snow designations remain unknown. Baker County prioritizes collectors and school routes and excludes private drives. No source established plowing or snowmobile authorization for this approach.</p>
+<p>The ORMAP index returned 403. Reservations, exceptions and recorded easements remain unknown across 15 PLSS references. The county map labels Cracker Creek, Bourne and Sumpter without establishing a right. The ODOT gap is independent of the TIGER chain.</p>
 <details><summary>Approach segments</summary><ol id="segments"></ol></details>
 </section>
 <section>
@@ -75,7 +76,7 @@ for(const [i,v] of d.options.entries()){
  document.querySelector('main').append(a)
 }
 for(const v of d.neighbors)add('ring',v.lot+' / '+v.neighbor+' · '+v.class+' · '+v.edge_m+' m')
-for(const v of d.access.segments)add('segments',(v.tiger||'Gap')+' · '+v.m.toFixed(2)+' m · '+(Object.keys(v.inventory_within_20m||{}).join(' / ')||'agency unknown')+' nearby · '+v.right+' · winter unknown')
+for(const v of d.road_review.segments)add('segments',(v.source_line||(v.index?'TIGER gap':'ODOT gap'))+' · '+v.from_m.toFixed(2)+'–'+v.to_m.toFixed(2)+' m · '+(v.quoted_label||'mixed or unknown')+' · '+v.status+' · MVUM, passage and winter service unknown')
 for(const [k,rows] of Object.entries(d.canopy))for(const v of rows)add('canopy',k+' · '+v.start_m+'–'+(v.start_m+v.length_m).toFixed(1)+' m · '+v.canopy_pct_mean.toFixed(1)+'% mean cover')
 for(const v of d.sourceSegments)add('exposure',v.start_m+'–'+v.end_m.toFixed(2)+' m · '+v.area_m2+' m² · slope '+v.slope_deg[0].toFixed(2)+'–'+v.slope_deg[2].toFixed(2)+'° · aspect '+v.aspect_mean_deg.toFixed(1)+'° · mean canopy '+v.canopy_pct[1].toFixed(1)+'% · entry drop '+v.source_to_entry_m[0].toFixed(2)+'–'+v.source_to_entry_m[2].toFixed(2)+' m')
 for(const v of [...d.http,...d.followup.requests])add('sources',v.utc.slice(0,10)+' · '+v.tag+' · '+v.host+' · HTTP '+v.status)

@@ -1,0 +1,18 @@
+{
+  "Bannock": {
+    "checked": 75,
+    "groupable": 52
+  },
+  "Bear Lake": {
+    "checked": 14,
+    "groupable": 12
+  },
+  "Caribou": {
+    "checked": 15,
+    "groupable": 8
+  },
+  "Franklin": {
+    "checked": 45,
+    "groupable": 39
+  }
+}

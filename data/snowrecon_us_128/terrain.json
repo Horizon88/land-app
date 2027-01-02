@@ -1,0 +1,46 @@
+[
+  {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n43w113/USGS_13_n43w113.tif",
+    "before": {
+      "utc": "2027-01-02T09:59:08.675478+00:00",
+      "free": 13827248128
+    },
+    "bytes": 407489257,
+    "status": 200,
+    "retry_after": null,
+    "fetched": {
+      "utc": "2027-01-02T09:59:42.667752+00:00",
+      "free": 13380657152
+    },
+    "used": {
+      "utc": "2027-01-02T09:59:44.625074+00:00",
+      "free": 13292851200
+    },
+    "deleted": {
+      "utc": "2027-01-02T09:59:44.686209+00:00",
+      "free": 13713403904
+    }
+  },
+  {
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n43w112/USGS_13_n43w112.tif",
+    "before": {
+      "utc": "2027-01-02T09:59:44.693699+00:00",
+      "free": 13713391616
+    },
+    "bytes": 407583863,
+    "status": 200,
+    "retry_after": null,
+    "fetched": {
+      "utc": "2027-01-02T10:00:30.603164+00:00",
+      "free": 16229564416
+    },
+    "used": {
+      "utc": "2027-01-02T10:00:32.741085+00:00",
+      "free": 16135385088
+    },
+    "deleted": {
+      "utc": "2027-01-02T10:00:32.760850+00:00",
+      "free": 16555974656
+    }
+  }
+]

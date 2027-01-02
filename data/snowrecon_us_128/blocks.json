@@ -1,0 +1,1342 @@
+{
+  "Bannock-9591": {
+    "ranks": [
+      1,
+      2,
+      7,
+      8,
+      17
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 61.016086702459,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9592": {
+    "ranks": [
+      1,
+      8,
+      17
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.74909035823085,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9479+Bannock-9592": {
+    "ranks": [
+      1,
+      2,
+      3,
+      8,
+      17,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 61.12327489964346,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9481+Bannock-9591": {
+    "ranks": [
+      1,
+      2,
+      7,
+      8,
+      17,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 61.181490457426065,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9589+Bannock-9592": {
+    "ranks": [
+      1,
+      8,
+      17
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.56573888450435,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9478+Bannock-9479+Bannock-9592": {
+    "ranks": [
+      1,
+      2,
+      3,
+      8,
+      17,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 61.1508720175666,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9479+Bannock-9492+Bannock-9592": {
+    "ranks": [
+      1,
+      2,
+      3,
+      8,
+      17,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 61.10276322666767,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9479+Bannock-9589+Bannock-9592": {
+    "ranks": [
+      1,
+      2,
+      3,
+      8,
+      17,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.89527971456178,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9481+Bannock-9482+Bannock-9591": {
+    "ranks": [
+      1,
+      2,
+      3,
+      7,
+      8,
+      17,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 61.34484896643697,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9479": {
+    "ranks": [
+      2,
+      3,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 61.11578727434514,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9481": {
+    "ranks": [
+      2,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.86818320759826,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9478+Bannock-9479": {
+    "ranks": [
+      2,
+      3,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.787330060184196,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9479+Bannock-9492": {
+    "ranks": [
+      2,
+      3,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 61.219726255058774,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9481+Bannock-9482": {
+    "ranks": [
+      2,
+      3,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.699462471930374,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9478+Bannock-9479+Bannock-9492": {
+    "ranks": [
+      2,
+      3,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.88569407957765,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9481+Bannock-9482+Bannock-9483": {
+    "ranks": [
+      2,
+      3,
+      54,
+      211
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.53018139824181,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9478": {
+    "ranks": [
+      3
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.45522646783216,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9482": {
+    "ranks": [
+      3,
+      54
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.53568344351422,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9483": {
+    "ranks": [
+      3
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.201053255455264,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9480+Bannock-9483": {
+    "ranks": [
+      3
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.031748379239254,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9482+Bannock-9483": {
+    "ranks": [
+      3,
+      54
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.36723835661158,
+    "r2": 0.8040899301765225
+  },
+  "Bannock-9480+Bannock-9482+Bannock-9483": {
+    "ranks": [
+      3,
+      54
+    ],
+    "status": "floor_near_miss",
+    "n": 5,
+    "sixth_km": 60.19698911953197,
+    "r2": 0.8040899301765225
+  },
+  "Caribou-6486": {
+    "ranks": [
+      4
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 55.711642636261615,
+    "r2": 0.6717787451936073,
+    "high_estimate_m": 2262.2498189057796,
+    "return_estimate_m": 331.1828793645004,
+    "p90_m": 308.2264076367146,
+    "roles": {
+      "Caribou-6486": 824.6803743153547
+    },
+    "mapped_road_m": 191.09022264971696,
+    "upper_estimate_by_lot_m": {
+      "Caribou-6486": 2262.2498189057796
+    },
+    "road_role": "no addition required",
+    "floor_m": 2143.9676211674873,
+    "estimated_margin_m": 118.28219773829233
+  },
+  "Caribou-6489": {
+    "ranks": [
+      4
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 55.683507573591385,
+    "r2": 0.6717787451936073,
+    "high_estimate_m": 2074.451523498541,
+    "return_estimate_m": 173.8101423067394,
+    "p90_m": 161.76221390680658,
+    "roles": {
+      "Caribou-6489": 435.9797974644666
+    },
+    "mapped_road_m": 406.57188595424856,
+    "upper_estimate_by_lot_m": {
+      "Caribou-6489": 2074.451523498541
+    },
+    "road_role": "no addition required",
+    "floor_m": 2143.9676211674873,
+    "estimated_margin_m": -69.51609766894626
+  },
+  "Bannock-6907": {
+    "ranks": [
+      5
+    ],
+    "status": "floor_near_miss",
+    "n": 4,
+    "sixth_km": 66.56121894708197,
+    "r2": 0.3859998827227679
+  },
+  "Bannock-6908": {
+    "ranks": [
+      5
+    ],
+    "status": "floor_near_miss",
+    "n": 4,
+    "sixth_km": 66.30612374970784,
+    "r2": 0.3859998827227679
+  },
+  "Bannock-6907+Bannock-6908": {
+    "ranks": [
+      5
+    ],
+    "status": "floor_near_miss",
+    "n": 4,
+    "sixth_km": 66.48200536767027,
+    "r2": 0.3859998827227679
+  },
+  "Bannock-6907+Bannock-6951": {
+    "ranks": [
+      5
+    ],
+    "status": "floor_near_miss",
+    "n": 4,
+    "sixth_km": 66.66770678843318,
+    "r2": 0.3859998827227679
+  },
+  "Bannock-6908+Bannock-6951": {
+    "ranks": [
+      5
+    ],
+    "status": "floor_near_miss",
+    "n": 4,
+    "sixth_km": 66.59557150246735,
+    "r2": 0.3859998827227679
+  },
+  "Bannock-6907+Bannock-6908+Bannock-6951": {
+    "ranks": [
+      5
+    ],
+    "status": "floor_near_miss",
+    "n": 4,
+    "sixth_km": 66.57438332888464,
+    "r2": 0.3859998827227679
+  },
+  "Caribou-3659": {
+    "ranks": [
+      6
+    ],
+    "status": "native review",
+    "n": 7,
+    "sixth_km": 52.09632033431916,
+    "r2": 0.6717787451936073,
+    "high_estimate_m": 2306.8314050146196,
+    "return_estimate_m": 331.6686279329949,
+    "p90_m": 308.67848576517656,
+    "roles": {
+      "Caribou-3659": 865.685424949238
+    },
+    "mapped_road_m": 1034.6195000668326,
+    "upper_estimate_by_lot_m": {
+      "Caribou-3659": 2306.8314050146196
+    },
+    "road_role": "unproven",
+    "floor_m": 2143.9676211674873,
+    "estimated_margin_m": 162.86378384713225
+  },
+  "Bannock-238": {
+    "ranks": [
+      8
+    ],
+    "status": "ownership_unverified"
+  },
+  "Bannock-6900": {
+    "ranks": [
+      9
+    ],
+    "status": "floor_near_miss",
+    "n": 4,
+    "sixth_km": 66.4724703115586,
+    "r2": 0.3859998827227679
+  },
+  "Bannock-6902": {
+    "ranks": [
+      9
+    ],
+    "status": "floor_near_miss",
+    "n": 4,
+    "sixth_km": 65.47184031744916,
+    "r2": 0.3859998827227679
+  },
+  "Bannock-6900+Bannock-6909": {
+    "ranks": [
+      9
+    ],
+    "status": "floor_near_miss",
+    "n": 4,
+    "sixth_km": 66.80369643451648,
+    "r2": 0.3859998827227679
+  },
+  "Bannock-6901+Bannock-6902": {
+    "ranks": [
+      9
+    ],
+    "status": "floor_near_miss",
+    "n": 4,
+    "sixth_km": 65.26742562295836,
+    "r2": 0.3859998827227679
+  },
+  "Bannock-9376": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "floor_near_miss",
+    "n": 3,
+    "sixth_km": 72.20599442504785,
+    "r2": 0.3829362685999502
+  },
+  "Bannock-9378": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "floor_near_miss",
+    "n": 3,
+    "sixth_km": 72.75250115441594,
+    "r2": 0.3829362685999502
+  },
+  "Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9376+Bannock-9377": {
+    "ranks": [
+      10,
+      12,
+      145
+    ],
+    "status": "floor_near_miss",
+    "n": 3,
+    "sixth_km": 72.49473803469714,
+    "r2": 0.3829362685999502
+  },
+  "Bannock-9376+Bannock-9378": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "floor_near_miss",
+    "n": 3,
+    "sixth_km": 72.4788425769472,
+    "r2": 0.3829362685999502
+  },
+  "Bannock-9376+Bannock-9393": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9378+Bannock-9385": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "floor_near_miss",
+    "n": 3,
+    "sixth_km": 72.62397975119092,
+    "r2": 0.3829362685999502
+  },
+  "Bannock-9385+Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9389+Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9390+Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9392+Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9376+Bannock-9377+Bannock-9378": {
+    "ranks": [
+      10,
+      12,
+      145
+    ],
+    "status": "floor_near_miss",
+    "n": 3,
+    "sixth_km": 72.57988432405911,
+    "r2": 0.3829362685999502
+  },
+  "Bannock-9376+Bannock-9377+Bannock-9393": {
+    "ranks": [
+      10,
+      12,
+      145
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9376+Bannock-9378+Bannock-9385": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "floor_near_miss",
+    "n": 3,
+    "sixth_km": 72.55323442725566,
+    "r2": 0.3829362685999502
+  },
+  "Bannock-9376+Bannock-9378+Bannock-9393": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9376+Bannock-9385+Bannock-9393": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9376+Bannock-9389+Bannock-9393": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9376+Bannock-9390+Bannock-9393": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9376+Bannock-9392+Bannock-9393": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9378+Bannock-9385+Bannock-9393": {
+    "ranks": [
+      10,
+      12
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9385+Bannock-9389+Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9385+Bannock-9390+Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9385+Bannock-9392+Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9389+Bannock-9390+Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9389+Bannock-9392+Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9390+Bannock-9392+Bannock-9393": {
+    "ranks": [
+      10
+    ],
+    "status": "empty or multipart"
+  },
+  "Franklin-10075": {
+    "ranks": [
+      11
+    ],
+    "status": "10 m gap",
+    "n": 10,
+    "sixth_km": 24.34703105943073,
+    "r2": 0.8758619397835565
+  },
+  "Franklin-701": {
+    "ranks": [
+      15,
+      166
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 56.034185207778286,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1933.9555725022374,
+    "return_estimate_m": 209.43433964408996,
+    "p90_m": 194.91706294762315,
+    "roles": {
+      "Franklin-701": 571.1269837220809
+    },
+    "mapped_road_m": 961.5150477883948,
+    "upper_estimate_by_lot_m": {
+      "Franklin-701": 1933.9555725022374
+    },
+    "road_role": "no addition required",
+    "floor_m": 2153.147127511584,
+    "estimated_margin_m": -219.19155500934676
+  },
+  "Franklin-702": {
+    "ranks": [
+      15,
+      166
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 55.742653715578626,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1919.3528469591654,
+    "return_estimate_m": 185.434518926264,
+    "p90_m": 172.58082824257025,
+    "roles": {
+      "Franklin-702": 507.27922061357856
+    },
+    "mapped_road_m": 715.5789599887675,
+    "upper_estimate_by_lot_m": {
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "floor_m": 2153.147127511584,
+    "estimated_margin_m": -233.79428055241874
+  },
+  "Franklin-1375+Franklin-702": {
+    "ranks": [
+      15,
+      44,
+      166
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 7,
+    "sixth_km": 55.693133396354256,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1919.3528469591654,
+    "return_estimate_m": 185.434518926264,
+    "p90_m": 172.58082824257025,
+    "roles": {
+      "Franklin-1375": 0.0,
+      "Franklin-702": 507.27922061357856
+    },
+    "mapped_road_m": 715.5789599887675,
+    "upper_estimate_by_lot_m": {
+      "Franklin-1375": 1919.2259356442225,
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Franklin-2411+Franklin-702": {
+    "ranks": [
+      15,
+      166
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 55.60511414859181,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1919.3528469591654,
+    "return_estimate_m": 200.9207424975525,
+    "p90_m": 186.99359942324418,
+    "roles": {
+      "Franklin-2411": 50.841514233046766,
+      "Franklin-702": 505.43265574664844
+    },
+    "mapped_road_m": 643.0432624160235,
+    "upper_estimate_by_lot_m": {
+      "Franklin-2411": 1598.5581391336095,
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "floor_m": 2153.147127511584,
+    "estimated_margin_m": -233.79428055241874
+  },
+  "Franklin-5411+Franklin-702": {
+    "ranks": [
+      15,
+      44,
+      166
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 7,
+    "sixth_km": 55.18146624581932,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1919.3528469591654,
+    "return_estimate_m": 193.41007756003432,
+    "p90_m": 180.003548255453,
+    "roles": {
+      "Franklin-5411": 505.2691193458119,
+      "Franklin-702": 0.0
+    },
+    "mapped_road_m": 284.5746307757433,
+    "upper_estimate_by_lot_m": {
+      "Franklin-5411": 1762.3615349695015,
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Franklin-701+Franklin-702": {
+    "ranks": [
+      15,
+      166
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 55.8900557478601,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1933.9555725022374,
+    "return_estimate_m": 301.61623806698526,
+    "p90_m": 280.7092254366456,
+    "roles": {
+      "Franklin-701": 583.860333224866,
+      "Franklin-702": 216.26159986333153
+    },
+    "mapped_road_m": 788.8664058120729,
+    "upper_estimate_by_lot_m": {
+      "Franklin-701": 1933.9555725022374,
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "floor_m": 2153.147127511584,
+    "estimated_margin_m": -219.19155500934676
+  },
+  "Franklin-1375+Franklin-2411+Franklin-702": {
+    "ranks": [
+      15,
+      44,
+      166
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 7,
+    "sixth_km": 55.602912435045624,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1919.3528469591654,
+    "return_estimate_m": 200.9207424975525,
+    "p90_m": 186.99359942324418,
+    "roles": {
+      "Franklin-1375": 0.0,
+      "Franklin-2411": 50.841514233046766,
+      "Franklin-702": 505.43265574664844
+    },
+    "mapped_road_m": 643.0432624160235,
+    "upper_estimate_by_lot_m": {
+      "Franklin-1375": 1919.2259356442225,
+      "Franklin-2411": 1598.5581391336095,
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Franklin-1375+Franklin-5411+Franklin-702": {
+    "ranks": [
+      15,
+      44,
+      166
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 7,
+    "sixth_km": 55.234750222169566,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1919.3528469591654,
+    "return_estimate_m": 266.3078067975707,
+    "p90_m": 247.84825463301402,
+    "roles": {
+      "Franklin-1375": 427.18094215874083,
+      "Franklin-5411": 382.5246853260306,
+      "Franklin-702": 0.0
+    },
+    "mapped_road_m": 200.53426176410107,
+    "upper_estimate_by_lot_m": {
+      "Franklin-1375": 1919.2259356442225,
+      "Franklin-5411": 1762.3615349695015,
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Franklin-1375+Franklin-701+Franklin-702": {
+    "ranks": [
+      15,
+      44,
+      166
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 7,
+    "sixth_km": 55.83021627293192,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1933.9555725022374,
+    "return_estimate_m": 301.61623806698526,
+    "p90_m": 280.7092254366456,
+    "roles": {
+      "Franklin-1375": 0.0,
+      "Franklin-701": 579.0544207830726,
+      "Franklin-702": 221.06751230512495
+    },
+    "mapped_road_m": 788.8664058120729,
+    "upper_estimate_by_lot_m": {
+      "Franklin-1375": 1919.2259356442225,
+      "Franklin-701": 1933.9555725022374,
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Franklin-2411+Franklin-5411+Franklin-702": {
+    "ranks": [
+      15,
+      44,
+      166
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 7,
+    "sixth_km": 55.199026835542945,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1919.3528469591654,
+    "return_estimate_m": 200.9207424975525,
+    "p90_m": 186.99359942324418,
+    "roles": {
+      "Franklin-2411": 50.841514233046766,
+      "Franklin-5411": 0.0,
+      "Franklin-702": 505.43265574664844
+    },
+    "mapped_road_m": 643.0432624160235,
+    "upper_estimate_by_lot_m": {
+      "Franklin-2411": 1598.5581391336095,
+      "Franklin-5411": 1762.3615349695015,
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Franklin-2411+Franklin-701+Franklin-702": {
+    "ranks": [
+      15,
+      166
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 7,
+    "sixth_km": 55.779851231169665,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1933.9555725022374,
+    "return_estimate_m": 301.61623806698526,
+    "p90_m": 280.7092254366456,
+    "roles": {
+      "Franklin-2411": 0.0,
+      "Franklin-701": 583.860333224866,
+      "Franklin-702": 216.26159986333153
+    },
+    "mapped_road_m": 788.8664058120729,
+    "upper_estimate_by_lot_m": {
+      "Franklin-2411": 1598.5581391336095,
+      "Franklin-701": 1933.9555725022374,
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Franklin-5411+Franklin-701+Franklin-702": {
+    "ranks": [
+      15,
+      44,
+      166
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 7,
+    "sixth_km": 55.373457134377844,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1933.9555725022374,
+    "return_estimate_m": 301.61623806698526,
+    "p90_m": 280.7092254366456,
+    "roles": {
+      "Franklin-5411": 0.0,
+      "Franklin-701": 571.8031779772472,
+      "Franklin-702": 228.31875511095035
+    },
+    "mapped_road_m": 788.8664058120729,
+    "upper_estimate_by_lot_m": {
+      "Franklin-5411": 1762.3615349695015,
+      "Franklin-701": 1933.9555725022374,
+      "Franklin-702": 1919.3528469591654
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Bear Lake-5702": {
+    "ranks": [
+      28
+    ],
+    "status": "native review",
+    "n": 13,
+    "sixth_km": 46.574477875498665,
+    "r2": 0.5406007303848842,
+    "high_estimate_m": 2282.2158940619097,
+    "return_estimate_m": 281.3689543602625,
+    "p90_m": 261.86541462945723,
+    "roles": {
+      "Bear Lake-5702": 755.685424949238
+    },
+    "mapped_road_m": 38.37640921217485,
+    "upper_estimate_by_lot_m": {
+      "Bear Lake-5702": 2282.2158940619097
+    },
+    "road_role": "no addition required",
+    "floor_m": 2130.053030345186,
+    "estimated_margin_m": 152.16286371672368
+  },
+  "Bear Lake-2142+Bear Lake-5702": {
+    "ranks": [
+      28
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 13,
+    "sixth_km": 46.67016328301805,
+    "r2": 0.5406007303848842,
+    "high_estimate_m": 2282.2158940619097,
+    "return_estimate_m": 281.3689543602625,
+    "p90_m": 261.86541462945723,
+    "roles": {
+      "Bear Lake-2142": 0.0,
+      "Bear Lake-5702": 755.685424949238
+    },
+    "mapped_road_m": 38.37640921217485,
+    "upper_estimate_by_lot_m": {
+      "Bear Lake-2142": 2198.905700927067,
+      "Bear Lake-5702": 2282.2158940619097
+    },
+    "road_role": "no addition required",
+    "capacity_role": "not needed"
+  },
+  "Bannock-5117": {
+    "ranks": [
+      35,
+      77
+    ],
+    "status": "no_R0_floor",
+    "n": 2,
+    "sixth_km": 85.44899715450475,
+    "r2": 0.9999999999999999
+  },
+  "Bannock-5118": {
+    "ranks": [
+      35,
+      77,
+      187
+    ],
+    "status": "no_R0_floor",
+    "n": 2,
+    "sixth_km": 85.53570769926198,
+    "r2": 0.9999999999999999
+  },
+  "Bannock-5116+Bannock-5118": {
+    "ranks": [
+      35,
+      77,
+      187,
+      192
+    ],
+    "status": "empty or multipart"
+  },
+  "Franklin-1362": {
+    "ranks": [
+      43
+    ],
+    "status": "estimated vertical short",
+    "n": 8,
+    "sixth_km": 52.99229159541271,
+    "r2": 0.8885228618960136,
+    "high_estimate_m": 1995.0278484125554,
+    "return_estimate_m": 249.35254315249153,
+    "p90_m": 232.06827224417702,
+    "roles": {
+      "Franklin-1362": 632.5483399593904
+    },
+    "mapped_road_m": 325.43923421713725,
+    "upper_estimate_by_lot_m": {
+      "Franklin-1362": 1995.0278484125554
+    },
+    "road_role": "no addition required",
+    "floor_m": 2150.0731980247056,
+    "estimated_margin_m": -155.04534961215018
+  },
+  "Franklin-1363": {
+    "ranks": [
+      43
+    ],
+    "status": "estimated vertical short",
+    "n": 8,
+    "sixth_km": 52.41668065940275,
+    "r2": 0.8885228618960136,
+    "high_estimate_m": 2014.0712732519225,
+    "return_estimate_m": 261.79619474548235,
+    "p90_m": 243.64937219641558,
+    "roles": {
+      "Franklin-1363": 684.9747468305833
+    },
+    "mapped_road_m": 413.5756773921156,
+    "upper_estimate_by_lot_m": {
+      "Franklin-1363": 2014.0712732519225
+    },
+    "road_role": "no addition required",
+    "floor_m": 2150.0731980247056,
+    "estimated_margin_m": -136.001924772783
+  },
+  "Franklin-1359+Franklin-1363": {
+    "ranks": [
+      43
+    ],
+    "status": "empty or multipart"
+  },
+  "Franklin-1375": {
+    "ranks": [
+      44
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 55.598615893356786,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1919.2259356442225,
+    "return_estimate_m": 169.36423457903788,
+    "p90_m": 157.62448139411367,
+    "roles": {
+      "Franklin-1375": 450.41630560342617
+    },
+    "mapped_road_m": 471.9422768446344,
+    "upper_estimate_by_lot_m": {
+      "Franklin-1375": 1919.2259356442225
+    },
+    "road_role": "no addition required",
+    "floor_m": 2153.147127511584,
+    "estimated_margin_m": -233.92119186736159
+  },
+  "Franklin-5411": {
+    "ranks": [
+      44
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 54.95923128286364,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1762.3615349695015,
+    "return_estimate_m": 193.41007756003432,
+    "p90_m": 180.003548255453,
+    "roles": {
+      "Franklin-5411": 505.2691193458119
+    },
+    "mapped_road_m": 284.5746307757433,
+    "upper_estimate_by_lot_m": {
+      "Franklin-5411": 1762.3615349695015
+    },
+    "road_role": "no addition required",
+    "floor_m": 2153.147127511584,
+    "estimated_margin_m": -390.78559254208267
+  },
+  "Franklin-681": {
+    "ranks": [
+      44
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 55.31701404084284,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1863.1926565838153,
+    "return_estimate_m": 163.80988940154862,
+    "p90_m": 152.45514454881254,
+    "roles": {
+      "Franklin-681": 437.9898987322333
+    },
+    "mapped_road_m": 258.4779663516236,
+    "upper_estimate_by_lot_m": {
+      "Franklin-681": 1863.1926565838153
+    },
+    "road_role": "no addition required",
+    "floor_m": 2153.147127511584,
+    "estimated_margin_m": -289.95447092776885
+  },
+  "Franklin-1375+Franklin-5411": {
+    "ranks": [
+      44
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 55.06787447079349,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1919.2259356442225,
+    "return_estimate_m": 266.3078067975707,
+    "p90_m": 247.84825463301402,
+    "roles": {
+      "Franklin-1375": 427.18094215874083,
+      "Franklin-5411": 382.5246853260306
+    },
+    "mapped_road_m": 200.53426176410107,
+    "upper_estimate_by_lot_m": {
+      "Franklin-1375": 1919.2259356442225,
+      "Franklin-5411": 1762.3615349695015
+    },
+    "road_role": "no addition required",
+    "floor_m": 2153.147127511584,
+    "estimated_margin_m": -233.92119186736159
+  },
+  "Franklin-2411+Franklin-5411": {
+    "ranks": [
+      44,
+      166
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 7,
+    "sixth_km": 55.0188309351124,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1762.3615349695015,
+    "return_estimate_m": 193.41007756003432,
+    "p90_m": 180.003548255453,
+    "roles": {
+      "Franklin-2411": 0.0,
+      "Franklin-5411": 505.2691193458119
+    },
+    "mapped_road_m": 284.5746307757433,
+    "upper_estimate_by_lot_m": {
+      "Franklin-2411": 1598.5581391336095,
+      "Franklin-5411": 1762.3615349695015
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Franklin-1375+Franklin-2411+Franklin-5411": {
+    "ranks": [
+      44,
+      166
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 7,
+    "sixth_km": 55.10355792327597,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1919.2259356442225,
+    "return_estimate_m": 266.3078067975707,
+    "p90_m": 247.84825463301402,
+    "roles": {
+      "Franklin-1375": 427.18094215874083,
+      "Franklin-2411": 0.0,
+      "Franklin-5411": 382.5246853260306
+    },
+    "mapped_road_m": 200.53426176410107,
+    "upper_estimate_by_lot_m": {
+      "Franklin-1375": 1919.2259356442225,
+      "Franklin-2411": 1598.5581391336095,
+      "Franklin-5411": 1762.3615349695015
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Franklin-7604": {
+    "ranks": [
+      59
+    ],
+    "status": "estimated vertical short",
+    "n": 8,
+    "sixth_km": 53.12354287116499,
+    "r2": 0.8885228618960136,
+    "high_estimate_m": 1996.8548246294147,
+    "return_estimate_m": 257.96110476091985,
+    "p90_m": 240.0801176166695,
+    "roles": {
+      "Franklin-7604": 672.5483399593904
+    },
+    "mapped_road_m": 13.236480651769787,
+    "upper_estimate_by_lot_m": {
+      "Franklin-7604": 1996.8548246294147
+    },
+    "road_role": "no addition required",
+    "floor_m": 2150.0731980247056,
+    "estimated_margin_m": -153.21837339529088
+  },
+  "Franklin-1356+Franklin-7604": {
+    "ranks": [
+      59
+    ],
+    "status": "empty or multipart"
+  },
+  "Bannock-9373": {
+    "ranks": [
+      145
+    ],
+    "status": "floor_near_miss",
+    "n": 3,
+    "sixth_km": 72.80970674511667,
+    "r2": 0.3829362685999502
+  },
+  "Bannock-9377": {
+    "ranks": [
+      145
+    ],
+    "status": "floor_near_miss",
+    "n": 3,
+    "sixth_km": 72.78319120057726,
+    "r2": 0.3829362685999502
+  },
+  "Bannock-9340+Bannock-9373": {
+    "ranks": [
+      145
+    ],
+    "status": "floor_near_miss",
+    "n": 3,
+    "sixth_km": 73.18356449687188,
+    "r2": 0.3829362685999502
+  },
+  "Franklin-2411": {
+    "ranks": [
+      166
+    ],
+    "status": "estimated vertical short",
+    "n": 7,
+    "sixth_km": 55.32626702305551,
+    "r2": 0.8722608397210642,
+    "high_estimate_m": 1598.5581391336095,
+    "return_estimate_m": 47.480446222127966,
+    "p90_m": 44.18926304438496,
+    "roles": {
+      "Franklin-2411": 132.42640687119285
+    },
+    "mapped_road_m": 671.5934188445609,
+    "upper_estimate_by_lot_m": {
+      "Franklin-2411": 1598.5581391336095
+    },
+    "road_role": "no addition required",
+    "floor_m": 2153.147127511584,
+    "estimated_margin_m": -554.5889883779746
+  },
+  "Franklin-3287": {
+    "ranks": [
+      170
+    ],
+    "status": "estimated vertical short",
+    "n": 11,
+    "sixth_km": 39.91415555375904,
+    "r2": 0.8792602263260115,
+    "high_estimate_m": 1908.8216352291206,
+    "return_estimate_m": 226.9290875395866,
+    "p90_m": 211.19913437198588,
+    "roles": {
+      "Franklin-3287": 630.1219330881976
+    },
+    "mapped_road_m": 999.6781409092575,
+    "upper_estimate_by_lot_m": {
+      "Franklin-3287": 1908.8216352291206
+    },
+    "road_role": "no addition required",
+    "floor_m": 2169.266482245331,
+    "estimated_margin_m": -260.4448470162106
+  },
+  "Franklin-3282+Franklin-3287": {
+    "ranks": [
+      170
+    ],
+    "status": "centroid_only addition excluded",
+    "n": 11,
+    "sixth_km": 39.94583612612262,
+    "r2": 0.8792602263260115,
+    "high_estimate_m": 1908.8216352291206,
+    "return_estimate_m": 226.9290875395866,
+    "p90_m": 211.19913437198588,
+    "roles": {
+      "Franklin-3282": 0.0,
+      "Franklin-3287": 630.1219330881976
+    },
+    "mapped_road_m": 999.6781409092575,
+    "upper_estimate_by_lot_m": {
+      "Franklin-3282": 1744.0295803034965,
+      "Franklin-3287": 1908.8216352291206
+    },
+    "road_role": "no addition required",
+    "capacity_role": "unproven"
+  },
+  "Bannock-5116": {
+    "ranks": [
+      187,
+      192
+    ],
+    "status": "no_R0_floor",
+    "n": 2,
+    "sixth_km": 85.80340385988954,
+    "r2": 0.9999999999999999
+  },
+  "Bannock-45988": {
+    "ranks": [
+      192
+    ],
+    "status": "ownership_unverified"
+  }
+}

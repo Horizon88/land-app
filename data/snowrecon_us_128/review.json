@@ -1,0 +1,32 @@
+{
+  "record_class": "family_trust_or_estate",
+  "operating_match": false,
+  "county_reference_count": 457,
+  "county_keyword_match": false,
+  "keyword": false,
+  "osm": {
+    "areas": {
+      "nearest_m": 51340.06775066557,
+      "beaver_m": 52297.880062539385,
+      "within25km": 0
+    },
+    "runs": {
+      "nearest_m": 51111.320985411905,
+      "beaver_m": null,
+      "within25km": 0
+    },
+    "lifts": {
+      "nearest_m": 51345.326956992045,
+      "beaver_m": null,
+      "within25km": 0
+    }
+  },
+  "PADUS4_easement_m2": 0.0,
+  "permit_m": [
+    890352.7385660454,
+    891660.5043672562,
+    896614.1004528042,
+    898993.3130846489,
+    899350.0785247165
+  ]
+}

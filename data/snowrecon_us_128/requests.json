@@ -1,0 +1,198 @@
+[
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_2023BlaineCaribou_C25/TIFF/USGS_1M_12_x46y472_ID_2023BlaineCaribou_C25.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      0,
+      262143
+    ],
+    "utc": "2027-01-02T10:06:17.848067+00:00",
+    "free": 16339087360,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 262144
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_2023BlaineCaribou_C25/TIFF/USGS_1M_12_x46y472_ID_2023BlaineCaribou_C25.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      57582788,
+      58673361
+    ],
+    "utc": "2027-01-02T10:06:19.776445+00:00",
+    "free": 16338886656,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1090574
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_2023BlaineCaribou_C25/TIFF/USGS_1M_12_x46y472_ID_2023BlaineCaribou_C25.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      67927070,
+      69047492
+    ],
+    "utc": "2027-01-02T10:06:20.585329+00:00",
+    "free": 16337805312,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1120423
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_2023BlaineCaribou_C25/TIFF/USGS_1M_12_x46y472_ID_2023BlaineCaribou_C25.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      78429539,
+      79596780
+    ],
+    "utc": "2027-01-02T10:06:21.103999+00:00",
+    "free": 16336674816,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1167242
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_2023BlaineCaribou_C25/TIFF/USGS_1M_12_x46y472_ID_2023BlaineCaribou_C25.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      88849439,
+      89941513
+    ],
+    "utc": "2027-01-02T10:06:21.413904+00:00",
+    "free": 16335495168,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1092075
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_Franklin_Bear_2017/TIFF/USGS_one_meter_x47y470_ID_Franklin_Bear_2017.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      0,
+      262143
+    ],
+    "utc": "2027-01-02T10:06:21.913588+00:00",
+    "free": 16335261696,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 262144
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_Franklin_Bear_2017/TIFF/USGS_one_meter_x47y470_ID_Franklin_Bear_2017.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      187909276,
+      189484821
+    ],
+    "utc": "2027-01-02T10:06:22.225115+00:00",
+    "free": 16333934592,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1575546
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_Franklin_Bear_2017/TIFF/USGS_one_meter_x47y470_ID_Franklin_Bear_2017.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      196085920,
+      197679770
+    ],
+    "utc": "2027-01-02T10:06:22.681823+00:00",
+    "free": 16332324864,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1593851
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_Franklin_Bear_2017/TIFF/USGS_one_meter_x47y470_ID_Franklin_Bear_2017.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      204338441,
+      205957278
+    ],
+    "utc": "2027-01-02T10:06:23.026859+00:00",
+    "free": 16330682368,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1618838
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_Franklin_Bear_2017/TIFF/USGS_one_meter_x47y470_ID_Franklin_Bear_2017.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      212593909,
+      214177543
+    ],
+    "utc": "2027-01-02T10:06:23.442479+00:00",
+    "free": 16328007680,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1583635
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_Franklin_Bear_2017/TIFF/USGS_one_meter_x47y470_ID_Franklin_Bear_2017.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      220851008,
+      222423703
+    ],
+    "utc": "2027-01-02T10:06:23.772040+00:00",
+    "free": 16326332416,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1572696
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_Franklin_Bear_2017/TIFF/USGS_one_meter_x47y470_ID_Franklin_Bear_2017.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      229079614,
+      230685673
+    ],
+    "utc": "2027-01-02T10:06:24.083592+00:00",
+    "free": 16324874240,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1606060
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_Franklin_Bear_2017/TIFF/USGS_one_meter_x47y470_ID_Franklin_Bear_2017.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      237333789,
+      238926006
+    ],
+    "utc": "2027-01-02T10:06:26.350101+00:00",
+    "free": 16323334144,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1592218
+  },
+  {
+    "tag": "USGS window",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/ID_Franklin_Bear_2017/TIFF/USGS_one_meter_x47y470_ID_Franklin_Bear_2017.tif",
+    "host": "prd-tnm.s3.amazonaws.com",
+    "span": [
+      245592414,
+      247179808
+    ],
+    "utc": "2027-01-02T10:06:26.681677+00:00",
+    "free": 16321703936,
+    "status": 206,
+    "retry_after": null,
+    "bytes": 1587395
+  }
+]

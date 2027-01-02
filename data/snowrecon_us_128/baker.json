@@ -1,0 +1,556 @@
+{
+  "ormap": {
+    "index": "https://utility.arcgis.com/usrsvcs/servers/78bbb0d0d9c64583ad5371729c496dcc/rest/services/Secure/DOR_ORMAP/MapServer",
+    "utc": "2027-01-02T09:54:59.318414+00:00",
+    "error": 403,
+    "sections": {
+      "OR330080S0370E0SN210": {
+        "lots": [
+          "B02035"
+        ],
+        "segments": [],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330080S0370E0SN200": {
+        "lots": [
+          "B02035"
+        ],
+        "segments": [],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330080S0370E0SN290": {
+        "lots": [
+          "B02035"
+        ],
+        "segments": [
+          {
+            "index": 4,
+            "start_m": 1847.770105232532,
+            "end_m": 2453.951765267515
+          },
+          {
+            "index": 4,
+            "start_m": 2501.2972883298667,
+            "end_m": 2742.882470482118
+          },
+          {
+            "index": 5,
+            "start_m": 2742.882470482118,
+            "end_m": 2918.132527234308
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330080S0370E0SN320": {
+        "lots": [
+          "B02035"
+        ],
+        "segments": [
+          {
+            "index": 4,
+            "start_m": 2453.951765267515,
+            "end_m": 2501.2972883298667
+          },
+          {
+            "index": 5,
+            "start_m": 2918.132527234308,
+            "end_m": 3441.198002991719
+          },
+          {
+            "index": 8,
+            "start_m": 4164.579185605909,
+            "end_m": 4267.469732856588
+          },
+          {
+            "index": 9,
+            "start_m": 4267.469732856588,
+            "end_m": 5049.733335781735
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330080S0370E0SN270": {
+        "lots": [
+          "B02049",
+          "B02050"
+        ],
+        "segments": [],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330080S0370E0SN340": {
+        "lots": [
+          "B02049"
+        ],
+        "segments": [],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330080S0370E0SN330": {
+        "lots": [
+          "B02035",
+          "B02031",
+          "B02049",
+          "B02050"
+        ],
+        "segments": [
+          {
+            "index": 5,
+            "start_m": 3441.198002991719,
+            "end_m": 3818.951725059633
+          },
+          {
+            "index": 6,
+            "start_m": 3818.951725059633,
+            "end_m": 3952.8868496583736
+          },
+          {
+            "index": 7,
+            "start_m": 3952.8868496583736,
+            "end_m": 4049.879503269225
+          },
+          {
+            "index": 8,
+            "start_m": 4049.879503269225,
+            "end_m": 4164.579185605909
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330080S0370E0SN280": {
+        "lots": [
+          "B02035",
+          "B02031",
+          "B02049",
+          "B02050"
+        ],
+        "segments": [
+          {
+            "index": 0,
+            "start_m": 0.0,
+            "end_m": 51.591244060007746
+          },
+          {
+            "index": 1,
+            "start_m": 0.0,
+            "end_m": 75.92481548160582
+          },
+          {
+            "index": 2,
+            "start_m": 75.92481548160582,
+            "end_m": 773.6592920948098
+          },
+          {
+            "index": 3,
+            "start_m": 773.6592920948098,
+            "end_m": 1317.8363687168717
+          },
+          {
+            "index": 4,
+            "start_m": 1317.8363687168717,
+            "end_m": 1847.770105232532
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330090S0370E0PB440": {
+        "lots": [],
+        "segments": [
+          {
+            "index": 9,
+            "start_m": 7081.958311694609,
+            "end_m": 8409.107417314317
+          },
+          {
+            "index": 9,
+            "start_m": 8624.656070514458,
+            "end_m": 9642.77327771172
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330090S0370E0PB450": {
+        "lots": [],
+        "segments": [
+          {
+            "index": 9,
+            "start_m": 8409.107417314317,
+            "end_m": 8624.656070514458
+          },
+          {
+            "index": 9,
+            "start_m": 9642.77327771172,
+            "end_m": 10129.645653223271
+          },
+          {
+            "index": 10,
+            "start_m": 10129.645653223271,
+            "end_m": 10137.380228693106
+          },
+          {
+            "index": 11,
+            "start_m": 10137.380228693106,
+            "end_m": 10323.197685167912
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330090S0370E0PB410": {
+        "lots": [],
+        "segments": [
+          {
+            "index": 9,
+            "start_m": 5049.733335781735,
+            "end_m": 7081.958311694609
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330090S0370E0SN290": {
+        "lots": [],
+        "segments": [
+          {
+            "index": 11,
+            "start_m": 13829.987930100342,
+            "end_m": 15092.666671166407
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330090S0370E0SN200": {
+        "lots": [],
+        "segments": [
+          {
+            "index": 11,
+            "start_m": 12151.805481763702,
+            "end_m": 13829.987930100342
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330090S0370E0PB510": {
+        "lots": [],
+        "segments": [
+          {
+            "index": 11,
+            "start_m": 10846.500660914437,
+            "end_m": 12151.805481763702
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      },
+      "OR330090S0370E0PB500": {
+        "lots": [],
+        "segments": [
+          {
+            "index": 11,
+            "start_m": 10323.197685167912,
+            "end_m": 10846.500660914437
+          }
+        ],
+        "notation": "unknown",
+        "title": "unknown"
+      }
+    },
+    "reason": "ORMAP viewer index denied access. PLSS search references only. Map sheets, reservations, dedications and easements unknown."
+  },
+  "county": {
+    "source": "https://www.bakercountyor.gov/map/Baker_County_Detailed_Map.pdf",
+    "page": 1,
+    "labels": [
+      "Cracker Creek",
+      "Bourne",
+      "Sumpter"
+    ],
+    "finding": "Map labels only. No dedication verified. No official list located on the county road page."
+  },
+  "unit": {
+    "UNIT": "5301",
+    "HWYNUMB": "410",
+    "BEGMP": 0,
+    "ENDMP": 3.71,
+    "ODOT_DIST": "13",
+    "ODOT_REG": "5"
+  },
+  "segments": [
+    {
+      "index": 0,
+      "source_line": null,
+      "from_m": 0,
+      "to_m": 51.591244060007746,
+      "distance_m": 51.591244060007746,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 19.9815014896487
+      },
+      "jurisdiction_349_within20_m": {
+        "US Forest Service": 18.724436984117297
+      },
+      "quoted_label": null,
+      "jurisdiction": "unknown",
+      "status": "unknown",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 1,
+      "source_line": null,
+      "from_m": 0,
+      "to_m": 75.92481548160582,
+      "distance_m": 75.92481548160582,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 18.844406131357626
+      },
+      "jurisdiction_349_within20_m": {
+        "US Forest Service": 20.03408662694607
+      },
+      "quoted_label": null,
+      "jurisdiction": "unknown",
+      "status": "unknown",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 2,
+      "source_line": "110218303895",
+      "from_m": 75.92481548160582,
+      "to_m": 773.6592920948098,
+      "distance_m": 697.7344766132039,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 697.7344766132039
+      },
+      "jurisdiction_349_within20_m": {
+        "US Forest Service": 697.7344766132039
+      },
+      "quoted_label": "US Forest Service",
+      "jurisdiction": "federal",
+      "status": "federal_road",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 3,
+      "source_line": "1102638631878",
+      "from_m": 773.6592920948098,
+      "to_m": 1317.8363687168717,
+      "distance_m": 544.1770766220619,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 544.1770766220619
+      },
+      "jurisdiction_349_within20_m": {
+        "US Forest Service": 544.1770766220619
+      },
+      "quoted_label": "US Forest Service",
+      "jurisdiction": "federal",
+      "status": "federal_road",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 4,
+      "source_line": "1102638631877",
+      "from_m": 1317.8363687168717,
+      "to_m": 2742.882470482118,
+      "distance_m": 1425.0461017652462,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 1425.0461017652462
+      },
+      "jurisdiction_349_within20_m": {
+        "US Forest Service": 1425.0461017652462
+      },
+      "quoted_label": "US Forest Service",
+      "jurisdiction": "federal",
+      "status": "federal_road",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 5,
+      "source_line": "110218304083",
+      "from_m": 2742.882470482118,
+      "to_m": 3818.951725059633,
+      "distance_m": 1076.069254577515,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 1076.069254577515,
+        "county": 21.083206618339744
+      },
+      "jurisdiction_349_within20_m": {
+        "County": 19.952236993815877,
+        "US Forest Service": 1076.069254577515
+      },
+      "quoted_label": "US Forest Service",
+      "jurisdiction": "federal",
+      "status": "federal_road",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 6,
+      "source_line": "110218304084",
+      "from_m": 3818.951725059633,
+      "to_m": 3952.8868496583736,
+      "distance_m": 133.93512459874057,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 47.11995866329471,
+        "county": 133.93512459874057
+      },
+      "jurisdiction_349_within20_m": {
+        "County": 133.93512459874057,
+        "US Forest Service": 47.487056092431715
+      },
+      "quoted_label": "County",
+      "jurisdiction": "county",
+      "status": "unknown",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 7,
+      "source_line": "1106087306259",
+      "from_m": 3952.8868496583736,
+      "to_m": 4049.879503269225,
+      "distance_m": 96.99265361085125,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 25.36907483976175,
+        "county": 96.99265361085125
+      },
+      "jurisdiction_349_within20_m": {
+        "County": 96.99265361085125,
+        "US Forest Service": 24.802682105814043
+      },
+      "quoted_label": "County",
+      "jurisdiction": "county",
+      "status": "unknown",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 8,
+      "source_line": "1103730298519",
+      "from_m": 4049.879503269225,
+      "to_m": 4267.469732856588,
+      "distance_m": 217.59022958736324,
+      "inventory_164": {
+        "county": 217.59022958736324
+      },
+      "jurisdiction_349_within20_m": {
+        "County": 217.59022958736324
+      },
+      "quoted_label": "County",
+      "jurisdiction": "county",
+      "status": "unknown",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 9,
+      "source_line": "1106087306259",
+      "from_m": 4267.469732856588,
+      "to_m": 10129.645653223271,
+      "distance_m": 5862.175920366683,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 69.51519022944922,
+        "county": 3432.694947653174,
+        "unknown": 59.41631991459223
+      },
+      "jurisdiction_349_within20_m": {
+        "County": 3445.9972861449037,
+        "Bureau of Land Management": 59.986391137832626,
+        "US Forest Service": 65.98478608189542
+      },
+      "quoted_label": null,
+      "jurisdiction": "unknown",
+      "status": "unknown",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 10,
+      "source_line": "110218303244",
+      "from_m": 10129.645653223271,
+      "to_m": 10137.380228693106,
+      "distance_m": 7.734575469833803,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 7.734575469833803,
+        "county": 7.734575469833803
+      },
+      "jurisdiction_349_within20_m": {
+        "County": 7.734575469833803,
+        "US Forest Service": 7.734575469833803
+      },
+      "quoted_label": null,
+      "jurisdiction": "unknown",
+      "status": "unknown",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": []
+    },
+    {
+      "index": 11,
+      "source_line": "110218297838",
+      "from_m": 10137.380228693106,
+      "to_m": 15092.666671166407,
+      "distance_m": 4955.286442473302,
+      "inventory_164": {
+        "USFS Wallowa-Whitman": 232.4462173459963,
+        "county": 4901.1174974049745,
+        "state": 22.179855303783683,
+        "unknown": 162.89629600546863
+      },
+      "jurisdiction_349_within20_m": {
+        "ODOT": 61.53875816749563,
+        "County": 4894.1269718898875,
+        "City": 119.40288196704991,
+        "Bureau of Land Management": 44.05115578740251,
+        "US Forest Service": 233.95274719227206
+      },
+      "quoted_label": null,
+      "jurisdiction": "unknown",
+      "status": "unknown",
+      "mvum": "unknown",
+      "public_right_found": false,
+      "winter": "unknown",
+      "unit": [
+        {
+          "distance_m": 0.0,
+          "UNIT": "5301",
+          "HWYNUMB": "410"
+        }
+      ]
+    }
+  ],
+  "glo": "unknown (401, no retry)",
+  "outcome": "report_ready_with_stated_unknowns"
+}
