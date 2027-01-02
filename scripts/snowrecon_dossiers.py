@@ -13,6 +13,7 @@ US = DOC / "snowrecon_us"
 # Dot paths identify the report's layout records, never the registry or owners.
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
+    "b71_r24": "snowrecon_b71_r24.newSites",
     "b71_r23": "snowrecon_b71_r23.newSites",
     "b71_r22": "snowrecon_b71_r22.newSites",
     "b71_r21": "snowrecon_b71_r21.sites",
@@ -352,7 +353,7 @@ def build_us():
 
     reports = {}
     for name, sources in SOURCES.items():
-        if name in ("b71_r20", "b71_r21", "b71_r22", "b71_r23"):
+        if name in ("b71_r20", "b71_r21", "b71_r22", "b71_r23", "b71_r24"):
             reports[name] = name
             (OUT / (name + ".json")).write_text(
                 json.dumps(honshu20(sources), separators=(",", ":")) + "\n"
