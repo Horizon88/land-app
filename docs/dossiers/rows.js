@@ -359,7 +359,9 @@ export async function archive(tab, read, wanted) {
         failure: "Historical survey only",
         amxLines: [
           label,
-          name === "b71_r25" && geometry.type === "LineString"
+          name === "b71_r26" && geometry.type === "LineString"
+            ? "Survey pass, pre-report items open (frozen 2027-01-02). Affiliation, winter access, rights, valuation, title restrictions and availability unknown. Re-check only on new evidence. Steep terrain and avalanche exposure warning"
+            : name === "b71_r25" && geometry.type === "LineString"
             ? "Survey pass, pre-report items open: affiliation, winter access, rights, valuation, title restrictions and sale status unknown. Steep terrain and avalanche exposure warning"
             : (name === "us-mt119" && !pilot[id]?.startsWith("Floor-sensitive") ? null : pilot?.[id]) ?? (point
                 ? "Survey point only · no parcel outline"

@@ -1,0 +1,619 @@
+{
+  "base": "3933aef0aa1994f6c96099934472a81d35b608d6",
+  "floor": {
+    "n_major": 92,
+    "eligible": true,
+    "basis": "mesh_cm",
+    "method": "v2",
+    "threshold": 172.0,
+    "se": 10.709340522994108,
+    "band": [
+      126.5,
+      212.25
+    ]
+  },
+  "pins": {
+    "data/snowrecon_snowline.json": "5a4bc9f0d2b57d0bef7e2a16197ce09f99b0e5bc2b2f29ffa5e2bc7856756dfd",
+    "scripts/snowrecon_b71_r7_snow.py": "00a7eb3ca778d68d20c7d282371430d278b97f33588712e58ff4b624e95b86f3",
+    "scripts/snowrecon_b71_r24_snow.py": "25be92b95b4e944e529c3911fac49cd36efe7558aece995c9e2d3e78415c8b80"
+  },
+  "archives": [
+    {
+      "name": "02201-4200-2026.zip",
+      "sha256": "670fa40d931f7d1731bf17bbff3301fe0561b4877eda7071222fc7e62eb0bd9f",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "02202-4202-2026.zip",
+      "sha256": "a14b78d620acd1574d59618cc2814fadd2c368933985a095c50d7d89907ecae5",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "02204-4202-2026.zip",
+      "sha256": "e123da1bd8d186120a93362ff98261ca30465dbc137f7c30d7bad7dc7a3fd228",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "02206-4234-2026.zip",
+      "sha256": "ea0ee18e894b77dc61054784c30bf2f50ebd226393537441eddc7c04484f26b4",
+      "status": "absent",
+      "former": true,
+      "baseM": 116.47189723088906,
+      "north": true
+    },
+    {
+      "name": "02210-4202-2026.zip",
+      "sha256": "a9137c3fe4903340b8f7b5278554a61e0e2275f496e230d97c07687574efd3ad",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "02321-4201-2026.zip",
+      "sha256": "433c9307f769723faea0b097a236f96afd34ea66b6d2f00ef9740b09bd8efccb",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "02323-4201-2026.zip",
+      "sha256": "193053e99340327c46799b8c7109f8800dcf748a51d9f8134aedca3809199d94",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "02343-4202-2026.zip",
+      "sha256": "06d0eb420bd010738a1e22c5333cdc9009588a100bdf87b5bfbdb2e77cbc59f4",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "03201-4000-2026.zip",
+      "sha256": "832e8f0dde69c65b593023279368c664c012fd457462adfc2336bc22e8216d54",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "03213-4002-2026.zip",
+      "sha256": "fbad73c782dc402198c576730e7fbe45cd464f26d6054b65405dbe7a047dd691",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "03214-4000-2026.zip",
+      "sha256": "a8bcf828cf0fcada1c8140ba7a7ca8899479df203cffcb33e33d7bf01cd57b09",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "03216-4000-2026.zip",
+      "sha256": "4cf76d448fbce08be3dd954bc63d269b04ebdd97e0e8502649c9e22c6925e05f",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "03301-4000-2026.zip",
+      "sha256": "0d268b08b6c5272972359c14765ab3a99d60878d118abf6652278451f7dc3b3e",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "03302-4000-2026.zip",
+      "sha256": "7d8ff490a6290120568c1086c9c566c3631c6468b8b6e790cd00282a01c48cf7",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "03303-4000-2026.zip",
+      "sha256": "a35936252eef58352ed7fc8282f17288c668c9c76acc11671f624ad90fc90e02",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "03366-4001-2026.zip",
+      "sha256": "60e01ee3b349488a1d5291843d8756e653c5e49c3be7031b5613bb1582002127",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "03483-4004-2026.zip",
+      "sha256": "79230deeea27840ae0869d5ef4fd34d140d5fdef38442e074f89e915f70ef0bd",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "04324-3701-2026.zip",
+      "sha256": "1d0df2befe34a988fcbefddd83fb461796f31bb2af699cd0535699d4c0c61c43",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "05207-4106-2026.zip",
+      "sha256": "0c1e3bf055d1925c85d9947217a93f97e7b8ca031291e5fb76deb6d9f7d800bd",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "05210-4102-2026.zip",
+      "sha256": "458ff3fcac7a3dd5d6fd130d9e3bf9fe7dbfe76b8f85f51dec9c1ea963436b18",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "05213-4103-2026.zip",
+      "sha256": "d13244c9afa95bab80c067b042f50d4adfaf89b7ef360969fda699e82e5a9669",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "05215-4106-2026.zip",
+      "sha256": "1a3fa6b004405cbb04410ae524ffe78c211421739ede745e1f0e21d900015be9",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "05327-4103-2026.zip",
+      "sha256": "761b2de48599386d14f8d355984be19821b514383107c4fc2fee9ef60f127b9c",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "05464-4106-2026.zip",
+      "sha256": "cd31f551d2db0281082b3a9e7024827d998ba27cedf4f2dfabfc1072470dbf1b",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": true
+    },
+    {
+      "name": "06201-3900-2026.zip",
+      "sha256": "a1be7d62a1a2275730b0c5a8594ec22275a7481b2fec0facd934203828ae8829",
+      "status": "absent",
+      "former": true,
+      "baseM": 594.8203305807664,
+      "north": false
+    },
+    {
+      "name": "06203-3904-2026.zip",
+      "sha256": "39d7a8271c776476c754cc8022b950e5fa8d0f45aa4219984634f86b4367dfb5",
+      "status": "present (verified)",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "06212-3909-2026.zip",
+      "sha256": "5ee8b887f7bd44387091955fe5d44c57843045c67e4195331249197671924a49",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "06322-3901-2026.zip",
+      "sha256": "8e8f8947f7f95cc31f548f25ec65237d5e3f54753c3330728012204881d06aab",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "06362-3902-2026.zip",
+      "sha256": "d7a16affe8f0df93c8604cf0e97111ec0b287e082b21cd7a3698b16dd5864ab2",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "06365-3902-2026.zip",
+      "sha256": "748ec17c74edcc6674d2fa05d40b33f59844e5f724fdd26a71e41097c7352c96",
+      "status": "present (verified)",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "06367-3902-2026.zip",
+      "sha256": "660fad2ddbc42427d40a028bbae93d23f2b8183dee54b9572efddba521e37d6d",
+      "status": "absent",
+      "former": true,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "06401-3903-2026.zip",
+      "sha256": "0b1d68b9ccf53cae0481ca199459b99a24f01f48358d9741a24e39721f13b1e0",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "07210-3808-2026.zip",
+      "sha256": "737197753c74901d84057bfc5de6020efe79a45f256b31055b658cbec9112568",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "10211-0704-2026.zip",
+      "sha256": "e8995fb5d47dcc049e4a58b4a2b433d379fe465fe8b34e632150a884ba52943b",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "15210-1131-2026.zip",
+      "sha256": "6140a2e92aee15d7b7e6053f126ab0ca6d7c49356ca17336d995e4978a0d64ee",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "15217-1107-2026.zip",
+      "sha256": "9e26577885826161016f32e9350e01f4eb6ec70f191fd6c5ec93a5544b2dce60",
+      "status": "absent",
+      "former": true,
+      "baseM": 584.2426061775617,
+      "north": false
+    },
+    {
+      "name": "15225-1106-2026.zip",
+      "sha256": "f3775444e84fdf6d5bc8bed67029926192a7a94e7661e282227a597e77a5e27b",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": 281.3160239731568,
+      "north": false
+    },
+    {
+      "name": "15226-1106-2026.zip",
+      "sha256": "5c4d739e8ce4254f0d917f5fada006b611077a2d9e6219c331e839921d9f9c1a",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": 267.26710869494025,
+      "north": false
+    },
+    {
+      "name": "15461-1106-2026.zip",
+      "sha256": "f94c1d741d03f7efe359ab03163881164a2be38f599ecc69003bcf22a85d5bc9",
+      "status": "absent",
+      "former": true,
+      "baseM": 1151.3204721707823,
+      "north": false
+    },
+    {
+      "name": "15482-1131-2026.zip",
+      "sha256": "54fc21e4d166a81eef6a7fa45d4f4ee541207590da7abbe6355c6cfab9aed454",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "15581-1103-2026.zip",
+      "sha256": "53552cf834d6f161ca84773cca776738bcc4de1daad5e591d43d6f78ba787a78",
+      "status": "absent",
+      "former": true,
+      "baseM": 159.3786498570185,
+      "north": false
+    },
+    {
+      "name": "16210-2303-2026.zip",
+      "sha256": "f6fddf00e9fdb78fd58840118fcc856ba2eef496acc828031372ee690f7fce85",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": 1052.6173936081339,
+      "north": false
+    },
+    {
+      "name": "20201-1000-2026.zip",
+      "sha256": "d7aee7a21671cb535c312ea24d95ba75b02f7bee3d8ef96ed5d62d8a75899153",
+      "status": "absent",
+      "former": true,
+      "baseM": 1186.6424361212287,
+      "north": false
+    },
+    {
+      "name": "20202-1004-2026.zip",
+      "sha256": "7857f9b495ae1e6479a069fa05bf36ae896b6fed20e2107f8363bbaff8140b2c",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": 1284.2176351645505,
+      "north": false
+    },
+    {
+      "name": "20206-1007-2026.zip",
+      "sha256": "910ce1c684f924cd0b12497dd568d1c5127591146dfb739fa2e8c5f1242ddbcc",
+      "status": "present (verified)",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "20211-1001-2026.zip",
+      "sha256": "6f754a71361ef897a29961df8fdce83b3b7edf7e380823df8fe2cef718f3322c",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": 799.3795667109639,
+      "north": false
+    },
+    {
+      "name": "20213-1001-2026.zip",
+      "sha256": "2ecad50530594179ca6a94b3fc40cecd7621b273a5186835b0dc4d02f78261a7",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": 831.025327404137,
+      "north": false
+    },
+    {
+      "name": "20214-1007-2026.zip",
+      "sha256": "30d171bcb29b31fc492fa0325c3e4b27fa16b1f663339883e0e2d8d02f7fc87f",
+      "status": "present (verified)",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "20321-1003-2026.zip",
+      "sha256": "56d74bbffd34d476040ec609643ee9c0f008cebd58a9647c2f4064b7af46822f",
+      "status": "present (verified)",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "20324-1003-2026.zip",
+      "sha256": "5921a1914394c8f8eddbbcc7cb57ce02a805f7f97f7cc9bd1e9c8238cc6ce143",
+      "status": "present (verified)",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "20350-1002-2026.zip",
+      "sha256": "3c417f5877b7d847c6dbdd6919f0eb0e7d8fe32ab75712dcd6228a666d7331a2",
+      "status": "present (verified)",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "20425-1005-2026.zip",
+      "sha256": "974ea2f3899fcf479e9a3fbbd56467ee91797ec581d3204788150a3f99cf7e74",
+      "status": "present (verified)",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "20485-1006-2026.zip",
+      "sha256": "ba7253624837ff57df91bcd29ed2fc0aa5455cef90ab61c8ec8ce18e0633b5de",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": 923.3245638301078,
+      "north": false
+    },
+    {
+      "name": "20486-1006-2026.zip",
+      "sha256": "0e111d4841a30200f841b88881130c2901de87f3733863987fd4c92d3946e43b",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": 877.3789668709146,
+      "north": false
+    },
+    {
+      "name": "20561-1001-2026.zip",
+      "sha256": "9f4570b639c88d5b4959950291e4bb20cb1e18426c9552d8d8744013b1c6c88c",
+      "status": "absent",
+      "former": true,
+      "baseM": 1180.9109299411102,
+      "north": false
+    },
+    {
+      "name": "20562-1001-2026.zip",
+      "sha256": "7facc3726a82077a83c00ec40dedb8b379e461a734ec56095a401974756d3eb5",
+      "status": "absent",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "20563-1001-2026.zip",
+      "sha256": "176e8ec6fd561dbc194c7a25749aaea200a8904fe3bfd597a2cc3c8e65df92e6",
+      "status": "absent",
+      "former": true,
+      "baseM": 488.1285826629002,
+      "north": false
+    },
+    {
+      "name": "20583-1000-2026.zip",
+      "sha256": "a8f5d022f02127f39d51aa770fe6f7432e64b7bd9faaa8529abe383849500204",
+      "status": "present (verified)",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "20602-1001-2026.zip",
+      "sha256": "5642b66ce7f03a9ffc07b123589b560bbcfd9221281104045559836eb4eff2f0",
+      "status": "present (verified)",
+      "former": false,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "21203-2005-2026.zip",
+      "sha256": "33d5e5b7f83525a37bafc67b97ef9eb6fb831103c81b54e31fbb11cfd3130a80",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": 1825.3732521215848,
+      "north": false
+    },
+    {
+      "name": "21217-2005-2026.zip",
+      "sha256": "9d9578a528602fcd13619a9e2a11143d6ba96f0fbbde7578bd51046160f57e86",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": null,
+      "north": false
+    },
+    {
+      "name": "21604-2005-2026.zip",
+      "sha256": "42225b37a85bccb1ec8f864d4e422f773c005644a4bf2511426ef37ce7f4f28a",
+      "status": "present (verified)",
+      "former": true,
+      "baseM": null,
+      "north": false
+    }
+  ],
+  "former": {
+    "02202": null,
+    "05210": null,
+    "05213": null,
+    "05215": null,
+    "02204": null,
+    "05207": null,
+    "02303": null,
+    "05361": null,
+    "03214": null,
+    "05203": 91.28379766666231,
+    "02208": 41.79162756286539,
+    "02206": 116.47189723088906,
+    "02387": null,
+    "02321": null,
+    "02307": null,
+    "05206": null,
+    "05434": null,
+    "05209": 231.66380955283245,
+    "02205": null,
+    "02446": 166.16517706521518,
+    "02201": null,
+    "03201": null,
+    "21203": 1825.3732521215848,
+    "20432": 1574.0640158419837,
+    "04215": 249.21526642424752,
+    "15217": 584.2426061775617,
+    "10425": 1558.2997003936364,
+    "16210": 1052.6173936081339,
+    "20201": 1186.6424361212287,
+    "21401": 627.5455591201658,
+    "21604": null,
+    "15461": 1151.3204721707823,
+    "20211": 799.3795667109639,
+    "10449": null,
+    "06201": 594.8203305807664,
+    "21217": null,
+    "10426": 1288.3238390590275,
+    "15581": 159.3786498570185,
+    "06367": null,
+    "20407": 1142.639015519411,
+    "20202": 1284.2176351645505,
+    "20563": 488.1285826629002,
+    "20212": 963.8517039648352,
+    "10443": 1077.9351760352768,
+    "15227": null,
+    "15226": 267.26710869494025,
+    "15225": 281.3160239731568,
+    "15208": null,
+    "15216": null,
+    "16323": 2295.440824147408,
+    "04101": 393.3853537672713,
+    "15223": null,
+    "20561": 1180.9109299411102,
+    "06341": null,
+    "15210": null,
+    "15206": null,
+    "20213": 831.025327404137,
+    "10201": null,
+    "20485": 923.3245638301078,
+    "07202": 445.00744820761827,
+    "15205": null,
+    "15385": null,
+    "16201": 207.69343191306555,
+    "15222": null,
+    "21219": 668.8285077961261,
+    "15482": null,
+    "21209": null,
+    "15202": 135.40180255752307,
+    "07201": 1016.535016534719,
+    "21220": 1683.6008934832075,
+    "20305": 1439.8379134640625,
+    "16204": 247.4778439905716,
+    "07421": 230.82617928114365,
+    "07461": 1101.088737293963,
+    "20486": 877.3789668709146,
+    "15209": null
+  },
+  "roadOnly": [],
+  "bounds": [
+    "1c859bb7bad4913c6d4abce5344fe114fe59b5c65a8b0190e7073e7b764717be",
+    "20be69e56c54c298be7626e8550a1d127ae062620da09c23d99f730c2f2123c7",
+    "9b43553541108e7b85844b1937adf671c5922a50273e6e732e009c592ba88e96",
+    "9fbb38b4e55881066445435bebc4f4dae62b051e0a7fe6bba12377b3f25458b9",
+    "bd922adf78cbaa6468d03e2f8dcc9834cb48368833499604f3e2f4be763276a6",
+    "d484c4eaf042a59b26ee4ef2a5dd46a3d9ad6e839e7c328afa7c7c341f6b0730",
+    "d5a4400ac7523a80bc15e442de1b627fb19cb1919cf3f5b881b177836d077ce1",
+    "ff2c89ebeb1dd672ba780a48458c2c22f0a5db0f40c0fa1d74f6715f2f822f73",
+    "5bfb153b06469739ad42c63f6a9590f4eed44b6776b4dc512ec85789402969c7",
+    "61c881904cc53e35315e0172540ec58df67905f495e16fbd62691dfbc3da192b",
+    "01abad67ac30aa21eda551d44e4ef31d920b78abb34005515b204ebb6cbeebc0",
+    "3c8dc286481f9f19e0de0ff357a7e1f5745975a41155937f3c4170ca3f3b0632",
+    "035abe9bbae33ebc1a455d26b650ad511e8739470735b5f61fbdd7b10b99c27d",
+    "ba9c392e0d04c550f157b8ab52d056609fe2f84a097e7bbd288b89ba85f5a7f0",
+    "4f6345ad905948cac61c7db56fe8cc253f1d5f05f42104a762528117dcda50c6",
+    "196899a1d96d25de8bf7a49942cb4b7ab53500a94734e8213508e78886ba44a4",
+    "62ae9934de0114fa7eaa83c1a606bb7fec41e753ee2fa18f4a24d887e7833953",
+    "76f6055bf83594eafb4090720f11c060d101e382de4dcef9c6b3dd92f7561eef",
+    "a1664216083737bbfa850d2d33e404ffcc1f6b9a1e50738e7c916640b3c8589c",
+    "22249bae143f5bcfd1d6f52ac0fa1a70cf17ae8aa7684bcc48599d7f0c465650"
+  ]
+}
