@@ -150,6 +150,22 @@ class Parsing(unittest.TestCase):
         self.assertNotIn("m2", r)
         self.assertNotIn("m2", c.row("house", ad(1, summary={"area": 0})))
 
+    def test_land_type_and_photo_pin_survive_refresh(self):
+        r = c.row("land", plot(2, summary={"area": 1200, "landType": "Poljoprivredno"}))
+        self.assertEqual(r["land_class"], "agricultural")
+        r.update(lat=43.7404, lon=15.8731, loc_approx=False, loc_src="listing_photos_orthophoto")
+        fresh = c.row("land", plot(2, title="Zemljište", summaryLine="1200 M2 · Ostalo"))
+        self.assertEqual(fresh["land_class"], "unknown")
+        c.merge([r], [fresh])
+        self.assertEqual((r["lat"], r["lon"], r["loc_src"], r["loc_approx"], r["land_class"]),
+                         (43.7404, 15.8731, "listing_photos_orthophoto", False, "agricultural"))
+        for code, expected in [(1, "building"), (2, "building"), (3, "unknown")]:
+            card = c.row("land", plot(3, title="Zemljište", summary={"area": 1200, "landUse": code}))
+            self.assertEqual(card["land_class"], expected)
+        for label, expected in [("Stambeno", "building"), ("Šuma", "forest")]:
+            card = c.row("land", plot(3, title="Zemljište", summaryLine="1200 M2 · " + label))
+            self.assertEqual(card["land_class"], expected)
+
     def test_land_priced_per_m2(self):
         for evidence in (dict(title="Cijena 210 eura po m2"), dict(summaryLine="210 €/m²"),
                          dict(priceM2=210)):

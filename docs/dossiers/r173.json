@@ -1,0 +1,350 @@
+[
+  {
+    "id": "R173-564e8af7848a86eb",
+    "plot": "R173-564e8af7848a86eb",
+    "label": "Survey window \u00b7 R173-564e8af",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.15525791190015,
+        43.1293454369393
+      ]
+    }
+  },
+  {
+    "id": "R173-182fbc3b999d87fb",
+    "plot": "R173-182fbc3b999d87fb",
+    "label": "Survey window \u00b7 R173-182fbc3",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16058754378759,
+        43.129979687425106
+      ]
+    }
+  },
+  {
+    "id": "R173-361029f0b4f946c7",
+    "plot": "R173-361029f0b4f946c7",
+    "label": "Survey window \u00b7 R173-361029f",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16058411004155,
+        43.13009589676837
+      ]
+    }
+  },
+  {
+    "id": "R173-b7d9ef789fd397f4",
+    "plot": "R173-b7d9ef789fd397f4",
+    "label": "Survey window \u00b7 R173-b7d9ef7",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16058676684617,
+        43.130005981697764
+      ]
+    }
+  },
+  {
+    "id": "R173-83c3e1529aa93a72",
+    "plot": "R173-83c3e1529aa93a72",
+    "label": "Survey window \u00b7 R173-83c3e15",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16058754378759,
+        43.129979687425106
+      ]
+    }
+  },
+  {
+    "id": "R173-29adaab9ac8e0e29",
+    "plot": "R173-29adaab9ac8e0e29",
+    "label": "Survey window \u00b7 R173-29adaab",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.1605836885355,
+        43.13011016193116
+      ]
+    }
+  },
+  {
+    "id": "R173-8d7e7725afadf5e5",
+    "plot": "R173-8d7e7725afadf5e5",
+    "label": "Survey window \u00b7 R173-8d7e772",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16258861802396,
+        43.13115433431657
+      ]
+    }
+  },
+  {
+    "id": "R173-119aa76ef2c55430",
+    "plot": "R173-119aa76ef2c55430",
+    "label": "Survey window \u00b7 R173-119aa76",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16253569238145,
+        43.131106403615256
+      ]
+    }
+  },
+  {
+    "id": "R173-15fac6db5b78ab46",
+    "plot": "R173-15fac6db5b78ab46",
+    "label": "Survey window \u00b7 R173-15fac6d",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16253569238145,
+        43.131106403615256
+      ]
+    }
+  },
+  {
+    "id": "R173-d2eb75eff30aa256",
+    "plot": "R173-d2eb75eff30aa256",
+    "label": "Survey window \u00b7 R173-d2eb75e",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16287009868657,
+        43.13116314531847
+      ]
+    }
+  },
+  {
+    "id": "R173-56b5d80959f1be89",
+    "plot": "R173-56b5d80959f1be89",
+    "label": "Survey window \u00b7 R173-56b5d80",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16287009868657,
+        43.13116314531847
+      ]
+    }
+  },
+  {
+    "id": "R173-3fac5af71ee0527b",
+    "plot": "R173-3fac5af71ee0527b",
+    "label": "Survey window \u00b7 R173-3fac5af",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16287009868657,
+        43.13116314531847
+      ]
+    }
+  },
+  {
+    "id": "R173-63a0443435243db3",
+    "plot": "R173-63a0443435243db3",
+    "label": "Survey window \u00b7 R173-63a0443",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16287009868657,
+        43.13116314531847
+      ]
+    }
+  },
+  {
+    "id": "R173-66d5df4c75a621c0",
+    "plot": "R173-66d5df4c75a621c0",
+    "label": "Survey window \u00b7 R173-66d5df4",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16175642391045,
+        43.131808923997454
+      ]
+    }
+  },
+  {
+    "id": "R173-f89e4c33c0748910",
+    "plot": "R173-f89e4c33c0748910",
+    "label": "Survey window \u00b7 R173-f89e4c3",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16321660264265,
+        43.131602236200756
+      ]
+    }
+  },
+  {
+    "id": "R173-b8f34fdd6f204887",
+    "plot": "R173-b8f34fdd6f204887",
+    "label": "Survey window \u00b7 R173-b8f34fd",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16326369023412,
+        43.131602236200756
+      ]
+    }
+  },
+  {
+    "id": "R173-b72cb90739f7ca99",
+    "plot": "R173-b72cb90739f7ca99",
+    "label": "Survey window \u00b7 R173-b72cb90",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16328155480034,
+        43.13229545552943
+      ]
+    }
+  },
+  {
+    "id": "R173-0072a5a7e91204fb",
+    "plot": "R173-0072a5a7e91204fb",
+    "label": "Survey window \u00b7 R173-0072a5a",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16328155480034,
+        43.13229545552943
+      ]
+    }
+  },
+  {
+    "id": "R173-b8267c212b45ee0f",
+    "plot": "R173-b8267c212b45ee0f",
+    "label": "Survey window \u00b7 R173-b8267c2",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16328155480034,
+        43.13229545552943
+      ]
+    }
+  },
+  {
+    "id": "R173-9c3a3ffb88c3aa49",
+    "plot": "R173-9c3a3ffb88c3aa49",
+    "label": "Survey window \u00b7 R173-9c3a3ff",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.1624419777168,
+        43.132307658230964
+      ]
+    }
+  },
+  {
+    "id": "R173-25e8aa01953dea93",
+    "plot": "R173-25e8aa01953dea93",
+    "label": "Survey window \u00b7 R173-25e8aa0",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16088953773254,
+        43.13097467126624
+      ]
+    }
+  },
+  {
+    "id": "R173-e44a2fd6cd633ebf",
+    "plot": "R173-e44a2fd6cd633ebf",
+    "label": "Survey window \u00b7 R173-e44a2fd",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16088953773254,
+        43.13097467126624
+      ]
+    }
+  },
+  {
+    "id": "R173-8a286102f5a2d3fd",
+    "plot": "R173-8a286102f5a2d3fd",
+    "label": "Survey window \u00b7 R173-8a28610",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16058754378759,
+        43.129979687425106
+      ]
+    }
+  },
+  {
+    "id": "R173-f7d3736202f703bb",
+    "plot": "R173-f7d3736202f703bb",
+    "label": "Survey window \u00b7 R173-f7d3736",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.1585901246754,
+        43.130902338414536
+      ]
+    }
+  },
+  {
+    "id": "R173-8fefb16ca6992c12",
+    "plot": "R173-8fefb16ca6992c12",
+    "label": "Survey window \u00b7 R173-8fefb16",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16088953773254,
+        43.13097467126624
+      ]
+    }
+  },
+  {
+    "id": "R173-5357dfdfa4eab406",
+    "plot": "R173-5357dfdfa4eab406",
+    "label": "Survey window \u00b7 R173-5357dfd",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.16078806913288,
+        43.13017553453667
+      ]
+    }
+  },
+  {
+    "id": "R173-b0c30781c359d077",
+    "plot": "R173-b0c30781c359d077",
+    "label": "Survey window \u00b7 R173-b0c3078",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.1585901246754,
+        43.130902338414536
+      ]
+    }
+  },
+  {
+    "id": "R173-411135eb04eb8d2b",
+    "plot": "R173-411135eb04eb8d2b",
+    "label": "Survey window \u00b7 R173-411135e",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.15946985738958,
+        43.129979687425106
+      ]
+    }
+  },
+  {
+    "id": "R173-d3e48aef705bd8fe",
+    "plot": "R173-d3e48aef705bd8fe",
+    "label": "Survey window \u00b7 R173-d3e48ae",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.15798339576963,
+        43.130461831995454
+      ]
+    }
+  }
+]

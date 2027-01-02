@@ -190,7 +190,8 @@ class RankTest(unittest.TestCase):
             comps = [len(json.dumps(r["comp"], separators=(",", ":"))) + 8 for r in full if "comp" in r]
             self.assertTrue(comps and max(comps) <= 220)
             tenure_bytes = sum(len(json.dumps(r["tenure_class"])) + len(',"tenure_class":') for r in full)
-            self.assertLessEqual(path.stat().st_size - baseline - sum(bench) - sum(comps) - tenure_bytes,
+            class_bytes = sum(len(json.dumps(r["land_class"])) + len(',"land_class":') for r in full)
+            self.assertLessEqual(path.stat().st_size - baseline - sum(bench) - sum(comps) - tenure_bytes - class_bytes,
                                  42 * len(rows))
             self.assertTrue(all(size <= 120 for size in bench))
             self.assertTrue(all(r["bench"].get("flag") or r["bench"]["disc"] >= rk.BENCH_PUBLISH_DISC

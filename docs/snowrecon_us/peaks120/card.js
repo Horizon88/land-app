@@ -1,0 +1,143 @@
+// The anchor belongs to one render. A delayed response cannot populate the next plot.
+let pending, retries;
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+function link(url, title) {
+  const a = element("a", title);
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+// EcoFlight's July 2020 Crazy Mountains gallery names the summit on both
+// frames. Link the public thumbnails in place, with its noncommercial terms.
+const fairview = [
+  ["3505911164", "Fairview Peak in Crazy Mountains"],
+  ["3505910864", "Fairview Peak Crazy Mountains"],
+].map(([frame, title]) => ({
+  title,
+  thumbnail: `https://ecoflight.zenfolio.com/img/s/v-10/p${frame}-2.jpg`,
+  url: "https://ecoflight.org/flight/crazy-mountains/",
+  credit: "© EcoFlight",
+  licence: "https://ecoflight.org/photos/",
+  rights: "Noncommercial use",
+}));
+
+export async function attach(anchor, id) {
+  if (!anchor?.isConnected) return;
+  pending ??= fetch(new URL("peaks.json", import.meta.url))
+    .then((r) => {
+      if (!r.ok) throw Error("Peak records unavailable");
+      return r.json();
+    })
+    .catch((err) => {
+      pending = null;
+      throw err;
+    });
+  const data = await pending;
+  const key = data.aliases[id] || id;
+  let row = data.plots[key];
+  if (row?.status === "unknown") {
+    retries ??= fetch(new URL("../mt121/photos.json", import.meta.url))
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .catch(() => {
+        retries = null;
+        return {};
+      });
+    const retry = (await retries)[key];
+    if (retry?.gnis === row.peak.gnis)
+      row = { ...row, ...retry, retried: true };
+  }
+  if (!row || !anchor.isConnected) return;
+  const panel = element("section", "");
+  panel.className = "snow-metrics";
+  panel.dataset.usPeak = id;
+  panel.style.overflowWrap = "anywhere";
+  const n = row.peak;
+  const title =
+    row.association === "unresolved"
+      ? "Nearby peak · connection unresolved"
+      : row.association === "coincident"
+        ? "Summit near the high cell"
+        : "Uphill summit · possible view";
+  panel.append(
+    element("strong", title),
+    element(
+      "div",
+      n.summit +
+        " · " +
+        Math.round(n.elevation_m) +
+        " m elevation · " +
+        Math.round(n.distance_m) +
+        " m away · " +
+        (Math.round(n.bearing_deg) % 360) +
+        "°",
+    ),
+  );
+  if (row.excluded)
+    panel.append(element("b", "Not a lead: resort or club land"));
+  const sweetGrass = id === "MT-4794AFC2C63919B1" && n.gnis === "783272";
+  const photos = sweetGrass ? fairview : row.photos;
+  if (sweetGrass)
+    panel.append(element("div", "Aerial views · Crazy Mountains, Montana"));
+  for (const photo of photos) {
+    const image = document.createElement("img");
+    image.src = photo.thumbnail;
+    image.alt = photo.title;
+    image.referrerPolicy = "no-referrer";
+    image.style.cssText =
+      "display:block;width:100%;max-width:500px;height:auto;margin:8px auto;border-radius:8px";
+    image.addEventListener("error", () =>
+      image.replaceWith(element("span", "Thumbnail unavailable · ")),
+    );
+    const a = link(photo.url, "");
+    a.append(image);
+    panel.append(
+      a,
+      link(photo.url, photo.title),
+      " · " + photo.credit + " · ",
+      link(photo.licence, photo.rights || "CC BY 2.0"),
+    );
+  }
+  if (!photos.length)
+    panel.append(
+      element(
+        "div",
+        row.status === "no_public_photo_found"
+          ? "No photo found"
+          : "Photo availability unknown · search incomplete",
+      ),
+    );
+  const detail = element("details", "");
+  detail.append(
+    element("summary", "Summit evidence"),
+    element("div", "GNIS " + n.gnis + " · " + row.basis + " · " + row.reason),
+  );
+  if (row.retried)
+    detail.append(
+      element(
+        "div",
+        "Photo retry · " +
+          Object.entries(row.search)
+            .map(([source, result]) => source + " " + result)
+            .join(" · "),
+      ),
+    );
+  if (row.rule10) detail.append(element("div", row.rule10));
+  if (sweetGrass)
+    detail.append(
+      element(
+        "div",
+        "Distance from the plot high point at 45.9572104, −110.2655685 to the GNIS summit. The KML marker is within 1 m of the OpenStreetMap peak.",
+      ),
+      link(
+        "https://www.openstreetmap.org/node/357934790",
+        "Fairview Peak · © OpenStreetMap contributors",
+      ),
+    );
+  panel.append(detail);
+  anchor.after(panel);
+}

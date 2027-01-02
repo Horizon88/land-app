@@ -25,6 +25,7 @@ class ForeignNotesTest(unittest.TestCase):
         (root / "docs").mkdir()
         shutil.copy(SCRIPT, root / "scripts" / SCRIPT.name)
         shutil.copy(SCRIPT.with_name("rank_listings.py"), root / "scripts")
+        shutil.copy(SCRIPT.with_name("land_classes.py"), root / "scripts")
         shutil.copy(SCRIPT.with_name("th_distress_signals.py"), root / "scripts")
         shutil.copy(SCRIPT.with_name("shards.py"), root / "scripts")
         shutil.copy(SCRIPT.with_name("th_local_comps.py"), root / "scripts")

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montana and Kenai · Lidar review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ed;color:#163d36;font:16px/1.45 system-ui}header{background:#143e37;color:white;padding:24px max(5%,(100% - 1100px)/2);border-bottom:5px solid #d19755}
+h1,h2{margin:.4em 0;font:normal 2rem Georgia,serif}h2{font-size:1.55rem}p{max-width:74ch}
+main{max-width:1100px;width:90%;margin:1.5em auto}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:1em}article{padding:17px;background:white;border:1px solid #ced9d2;border-radius:12px;overflow-wrap:anywhere}small{font-weight:bold;letter-spacing:.04em}article>div{font:14px/1.4 monospace}nav{display:flex;gap:6px;margin:1em 0 .5em}
+button,select{background:white;color:#164339;border:1px solid #73938b;padding:9px 14px;border-radius:9px;font:inherit;min-height:44px;max-width:100%}button[aria-pressed=true]{background:#164339;color:white}a{color:inherit}summary,button,select{cursor:pointer}select{margin-bottom:14px}article[data-state=missing_cache]{border-top:4px solid #c87531}
+</style></head><body>
+<header><small>SNOWRECON · MONTANA AND ALASKA</small><h1>Two layouts, one return</h1>
+<p>The same 150.233 m descent serves both Montana triples. Both layouts are floor-sensitive. The return lies entirely on lot 28, which has only five stations and no route floor. Winter access and resort affiliation remain unresolved. Sweet Grass is unchanged.</p>
+<p>The Kenai pilot tests ground support and elevation controls. Only a validated surface can support a terrain decision.</p></header>
+<main><label>Show <select><option value="">All layouts</option><option value="prior">Montana extensions</option><option value="benchmark">Benchmark</option><option value="rank">Montana ranks</option><option value="pilot">Kenai pilot</option></select></label>
+<section><!--cards--></section></main>
+<script>
+const cards=document.querySelectorAll('article');
+document.querySelector('select').onchange=e=>cards.forEach(c=>c.hidden=!!e.target.value&&c.dataset.state!==e.target.value);
+for(const card of cards){
+ const key='pilot120:'+card.dataset.layout;
+ let state=JSON.parse(localStorage.getItem(key)||'{}');
+ const buttons=card.querySelector('nav');
+ function repaint(){for(const b of buttons.children)b.setAttribute('aria-pressed',b.textContent==='Pin'?!!state.pin:state.choice===b.textContent)}
+ for(const text of ['Keep','Pass','Pin']){
+  const b=buttons.appendChild(document.createElement('button'));b.textContent=text;
+  b.onclick=()=>{if(text==='Pin')state.pin=!state.pin;else state.choice=state.choice===text?null:text;localStorage.setItem(key,JSON.stringify(state));repaint()}
+ }
+ repaint();
+}
+</script></body></html>

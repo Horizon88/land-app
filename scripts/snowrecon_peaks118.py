@@ -301,7 +301,6 @@ def ledger():
                 "checked": logs[k]["utc"],
             }
             if (W / k).exists():
-                v["status"] = "no_public_photo_found"
                 if i == "1588237":
                     photo = next(
                         p

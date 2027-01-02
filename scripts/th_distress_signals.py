@@ -20,7 +20,7 @@ Signals
               (first +15, each further distinct one +5, at most +25). English words match on word
               boundaries; "NPA" only as its own upper-case token. On NPA rows the words that only
               restate the origin (NPA, ทรัพย์ธนาคาร, หลุดจำนอง, foreclosure) are not counted again.
-  discount    THB/rai (land) or THB/m² (condo / house) vs the median of the same province + tp,
+  discount    THB/rai (land) or THB/m² (condo / house) vs the median of the same province, type and land class,
               with >= 8 comparables: <= 40% / 60% / 75% of the median  +20 / +12 / +6.
               Skipped for rental-priced rows (condo < 300,000 THB, land < 20,000 THB/rai unless NPA),
               rows with no or estimated area, and ratios < 5% of the median (data errors).
@@ -44,8 +44,10 @@ from datetime import date, datetime
 
 if __package__:
     from . import shards
+    from .land_classes import listing_pool
 else:
     import shards
+    from land_classes import listing_pool
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
@@ -130,12 +132,16 @@ def unit_value(r):
         return None
     return ("THB/m2", baht / m2)
 
+def comp_key(r):
+    return prov_key(r.get("rg")), r.get("tp"), listing_pool(r)
+
+
 def comparables(rows):
     groups = defaultdict(list)
     for r in rows:
         uv = unit_value(r)
         if uv:
-            groups[(prov_key(r.get("rg")), r.get("tp"))].append(uv[1])
+            groups[comp_key(r)].append(uv[1])
     return {k: (statistics.median(v), len(v)) for k, v in groups.items() if len(v) >= MIN_COMPS}
 
 # words that only restate a bank / AMC origin: an NPA row already has the origin points
@@ -231,7 +237,7 @@ def score_row(r, comps, today=None):
     if hits:
         reasons.append([f"keywords: {', '.join(hits)}", min(25, 15 + 5 * (len(hits) - 1))])
     uv = unit_value(r)
-    c = comps.get((prov_key(r.get("rg")), r.get("tp"))) if uv else None
+    c = comps.get(comp_key(r)) if uv else None
     if c:
         ratio = uv[1] / c[0]
         if ratio >= 0.05:                     # below that it is a data error, not a deal
