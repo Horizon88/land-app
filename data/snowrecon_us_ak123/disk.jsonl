@@ -1,0 +1,3 @@
+{"stage":"start","before":{"utc":"2027-01-02T07:00:04.474431+00:00","free":21516677120},"after":{"utc":"2027-01-02T07:00:04.494393+00:00","free":21516677120},"removed_bytes":0,"paths":0}
+{"utc":"2027-01-02T07:00:04.534886+00:00","free":21516668928,"kind":"63526771 LAZ","region":"AK","host":"rockyweb.usgs.gov","bytes":0,"status":429,"retry_after":120}
+{"stage":"63526771 stopped","before":{"utc":"2027-01-02T07:00:05.919968+00:00","free":21517168640},"after":{"utc":"2027-01-02T07:00:05.942489+00:00","free":21517332480},"removed_bytes":0,"paths":0}
