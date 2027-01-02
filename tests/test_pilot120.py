@@ -18,7 +18,7 @@ def test_recovery():
         k
         for r in m.read(m.old.D / "extensions.json").values()
         for k, v in r["extensions"].items()
-        if v["status"] == "floor_via_extension"
+        if v["status"] in ("floor_via_extension", "floor_sensitive")
     }
     assert len(rows) == 4
     for k, v in rows.items():
@@ -31,13 +31,36 @@ def test_recovery():
             )
             assert v["rule10"] == "unresolved"
             continue
-        assert v["status"] == "steep terrain review" and v["fit"]["n"] == 6
+        assert v["status"] == "floor_sensitive" and v["fit"]["n"] == 5
+        assert v["fit"]["floor_m"] is None and not v["discretion"]
+        assert "stops" not in v and "days" not in z and "vertical_m" not in z
+        trial = v["sensitivity"]
+        assert trial["fit"]["n"] == 6 and trial["fit"]["floor_m"] == 2195.7998660534745
+        (route,) = v["route_lots"]
+        assert route == "18049628101010000"
+        g = m.sh.geometry.shape(read("outlines")[route])
+        with patch.object(m.old.gate.sl, "fetch", m.old.cached):
+            fit = m.a.gate.site_fit(g)
+            assert fit["floor_m"] is None and fit["n"] == 5
+            assert (
+                m.old.station_rows(fit["lat"], fit["lon"])[5]["km"] == 60.85702729575488
+            )
+        line = m.a.transform(m.q.edge.xy, m.sh.LineString(z["line"]))
+        for lot in v["lots"]:
+            poly = m.a.transform(
+                m.q.edge.xy, m.sh.geometry.shape(read("outlines")[lot])
+            )
+            assert round(line.intersection(poly).length, 2) == (
+                423.44 if lot == route else 0
+            )
+
         assert z["missing"] == 0 and z["cat_clear"] and z["return_line_clear"]
         assert v["exposure"]["area_m2"] == 10694
         assert (
-            v["stops"]["above_within"] == 2 and v["stops"]["best"]["floor_margin_m"] > 0
+            trial["stops"]["above_within"] == 2
+            and trial["stops"]["best"]["floor_margin_m"] > 0
         )
-        assert v["stops"]["best"]["drop_m"] == z["return_m"] == 150.232666015625
+        assert trial["stops"]["best"]["drop_m"] == z["return_m"] == 150.232666015625
         assert v["native_roles"]["18049620101010000"] == "capacity_lot"
         t = read("roles")[k]["18049620101010000"]
         assert (

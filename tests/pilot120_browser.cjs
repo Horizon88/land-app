@@ -42,6 +42,8 @@ const archive = require('../docs/dossiers/us-pilot120.json');
    assert.equal(await page.locator('#snowRegionTab').inputValue(),'dossier-us-pilot120');
    assert.ok((await page.locator('.snow-progress').textContent()).includes('D-us-pilot120-'+target));
    await page.getByText(/150[.]233 m return/).first().waitFor({state:'visible',timeout:5000});
+   await page.getByText(/Floor-sensitive · no route floor/).first().waitFor({state:'visible',timeout:5000});
+   assert.ok(!(await page.locator('body').innerText()).includes('Start 126.121 m above floor'));
    assert.deepEqual(errors,[]);
    console.log(width,'13 mapped layouts, filters, saved choices and exact viewer target verified');
    await page.close();

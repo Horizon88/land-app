@@ -124,6 +124,44 @@ def parcels(ids):
     return roots
 
 
+def trial_fit(key):
+    row = read(old.D / "extended.json")[key]
+    return row.get("sensitivity", row)["fit"]
+
+
+def separate_trial(key, v):
+    row = read(old.D / "extended.json")[key]
+    if row.get("status") != "floor_sensitive" or "sensitivity" in v:
+        return
+    assert v["fit"] == row["sensitivity"]["fit"]
+    trial = {i: v.pop(i) for i in ("fit", "replay_fit", "measurement", "stops")}
+    trial["added_proxy"] = v.pop("added")
+    independent = {
+        k: z
+        for k, z in trial["measurement"].items()
+        if k
+        in (
+            "return_m",
+            "cat_clear",
+            "return_line_clear",
+            "steep_max_run_m",
+            "pct_35p",
+            "line",
+            "required",
+            "missing",
+        )
+    }
+    v.update(
+        status="floor_sensitive",
+        route_lots=row["route_lots"],
+        fit=row["fit"],
+        measurement=independent,
+        sensitivity=trial,
+        discretion=False,
+        lead=False,
+    )
+
+
 def part0():
     stage("start")
     changes = read(old.D / "extensions.json")
@@ -133,7 +171,7 @@ def part0():
     out = {}
     for root, r in changes.items():
         for k, c in r["extensions"].items():
-            if c["status"] != "floor_via_extension":
+            if c["status"] not in ("floor_via_extension", "floor_sensitive"):
                 continue
             lots = k.split("+")
             t = terrain[k]
@@ -141,7 +179,7 @@ def part0():
                 lots=lots,
                 original=root,
                 added=c["roles"],
-                fit=read(old.D / "extended.json")[k]["fit"],
+                fit=trial_fit(k),
                 travel=read(old.D / "travel.json")[k],
                 lead=False,
             )
@@ -453,6 +491,7 @@ def finish0():
             )
             for i, t in trial.items()
         }
+        separate_trial(k, v)
     save(D / "finds.json", rows)
     stage("part0")
 
@@ -936,6 +975,9 @@ def render():
     ]
     rows.extend(("rank", k, v) for k, v in read(D / "ranks.json").items())
     rows.extend(("pilot", k, v) for k, v in read(D / "kenai.json").items())
+    extensions = read(old.D / "extensions.json")
+    population = read(old.D / "population.json")
+    extended = read(old.D / "extended.json")
     for state, num, v in rows:
         lots = v["lots"]
         k = "+".join(lots)
@@ -954,15 +996,16 @@ def render():
         stats = f"{f['n']} stations · r² {f['r2']:.5f} · floor {floor}"
         if state in ["prior", "benchmark"]:
             z = v["measurement"]
-            title = (
-                "Sweet Grass · archived"
-                if state == "benchmark"
-                else "Steep terrain review"
-            )
-            road = z["road_m"] if state == "benchmark" else v["stops"]["best"]["road_m"]
-            detail = f"{z['return_m']:.3f} m return · {z['vertical_m']:.3f} m vertical · {road:.3f} m to road · {z['days']:.3f} days. {z['pct_35p']:.3f}% over 35°, longest stretch {z['steep_max_run_m']:.2f} m. "
             if state == "prior":
-                detail += f"Start {v['stops']['best']['floor_margin_m']:.3f} m above floor. Cat route and descent clear. Overhead exposure {v['exposure']['area_m2']:,} m². Ranch entity. No mapped PAD-US easement, building or high-value flag. Deed, exchange, winter access and sale unknown. "
+                title = "Floor-sensitive · no route floor"
+                root = v["original"]
+                info = extensions[root]["extensions"][k]
+                stats = old.sensitivity_text(extended[k], population[root], info)
+                road = v["sensitivity"]["stops"]["best"]["road_m"]
+                detail = f"{z['return_m']:.3f} m return · {road:.3f} m to road. {z['pct_35p']:.3f}% over 35°, longest stretch {z['steep_max_run_m']:.2f} m. Cat route and descent clear. Overhead exposure {v['exposure']['area_m2']:,} m². Ranch entity. No mapped PAD-US easement, building or high-value flag. Deed, exchange, winter access and sale unknown. "
+            else:
+                title = "Sweet Grass · archived"
+                detail = f"{z['return_m']:.3f} m return · {z['vertical_m']:.3f} m vertical · {z['road_m']:.3f} m to road · {z['days']:.3f} days. {z['pct_35p']:.3f}% over 35°, longest stretch {z['steep_max_run_m']:.2f} m. "
             detail += "Resort or club affiliation unresolved."
         elif state == "rank":
             title = "Montana · rank " + num

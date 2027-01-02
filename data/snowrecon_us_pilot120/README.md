@@ -1,21 +1,22 @@
 # Montana extensions, missing grids and Kenai controls · 2027-01-02
 
-No new verified lead. The two western Montana layouts share one return. The first gives more capacity. Both need steep terrain review and affiliation checks. The PR links to the commit-pinned Plot Swipe card. No plot was newly picked or submitted for a peak photo.
+No new verified lead. The two western Montana layouts share one return. Both are floor-sensitive with no route floor. Steep exposure and affiliation checks remain open. The PR links to the commit-pinned Plot Swipe card. No plot was newly picked or submitted for a peak photo.
 
 ## Four extensions from #757
 
-The five-station originals keep their original status. Of 1,075 originals, 118 reached the extension search and four layouts recovered a floor. [Finds](finds.json) gives full IDs, seven straight-line travel distances in km, own-footprint fits and measurements. The Montana abbreviations below are the two digits after 180496.
+The five-station originals keep their original status. Of 1,075 originals, 118 reached the extension search and only the two Sweet Grass layouts retain a floor. [Finds](finds.json) gives full IDs, seven straight-line travel distances in km, own-footprint fits and measurements. The Montana abbreviations below are the two digits after 180496.
 
 | Layout | Floor m | Return m | Vertical m | Days | Road m | Above 35° | Longest m |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 20 + 21 + 28 | 2195.800 | 150.233 | 185.549 | 6.068 | 814.057 | 1.235% | 132 |
-| 20 + 28 + 29 | 2195.800 | 150.233 | 185.549 | 5.794 | 814.057 | 1.049% | 132 |
+| 20 + 21 + 28 | 2195.800 | 150.233 | unknown | unknown | 814.057 | 1.235% | 132 |
+| 20 + 28 + 29 | 2195.800 | 150.233 | unknown | unknown | 814.057 | 1.049% | 132 |
 | Sweet Grass first + north + west, archived | 2236.421 | 482.559 | 804.405 | 7.797 | 749.448 | 11.132% | 212.823 |
 | Sweet Grass first + north, archived | 2236.421 | 482.559 | 804.405 | 4.742 | 749.448 | 14.427% | 212.823 |
 
-* Both new triples have six stations and r² 0.724247. USGS native 1 m identity checks found zero differing cells and zero missing required cells. Each has two qualifying #689 stops. The selected start is 2321.920654 m, 126.120788 m above the floor. The return exceeds 150 m by 0.232666 m without discretion. Use the stop distance above for access, not the zero distance to the lot edge.
-* The cat route and descent avoid sustained steep ground. The 1 m flow test finds 10,694 m² of overhead exposure reaching the return, up to 39.94° with 145.41 m of drop. The shared decision takes precedence over the archived solver's steep veto in legacy_status.
-* [Leave-one-out checks](roles.json) hold the floor fixed solely to isolate each lot's contribution. The descent runs on 28. Adding 20 contributes 2.650623 days in either layout. This supersedes the estimated return role in added. Both original pairs still have only five stations.
+* Native 1 m identity checks found zero differing cells and zero missing required cells. Both layouts use the same 423.443292 m line entirely on lot 28. Lots 20, 21 and 29 carry 0 m. The route has five stations, with the sixth 60.857027 km away. The measured 150.232666 m drop and 814.057445 m road distance remain geometric observations. Start clearance is unknown. No discretion.
+* **Sensitivity only.** Adding lot 20 shifts the pair centers by 685.825860 and 690.958600 m. The sixth station moves from 60.412495 to 59.727358 km and from 60.397561 to 59.748960 km. Only the combined footprints give six stations, r² 0.724247 and 2195.799866 m. The hypothetical stops, vertical and days are isolated under sensitivity in the ledger.
+* The cat route and descent avoid sustained steep ground. The 1 m flow test finds 10,694 m² of overhead exposure reaching the return, up to 39.94° with 145.41 m of drop. Steepness remains a warning.
+* [Leave-one-out checks](roles.json) hold the floor fixed solely to isolate each lot's contribution. The descent runs on 28. Adding 20 contributes 2.650623 days in either layout. This is a capacity sensitivity only. Both original pairs still have only five stations.
 * [Diligence](dd.json) draws on the corners104 same-owner graph, class and per-lot resort, subdivision, improvement and value screens. No positive flags. Parent or mailing affiliation remains unresolved. The four lots have 11, 7, 9 and 10 recorded neighbors respectively in order 20, 21, 28, 29. All recorded public overlaps fit within both 5 m limits. The class is ranch entity. PAD-US 4 mapped easement area is zero. Deed restrictions and exchanges are unknown. The nearest mapped winter service lines are 1,876.90–4,060.21 m away. Plowed access is unknown. The January 2 local listing check found no exact or nearby match within 250 m. Sale status remains unknown.
 * Sweet Grass uses the existing sweetgrass and sweetgrass-rule7 records unchanged. Resort affiliation remains unresolved. No decision requested.
 

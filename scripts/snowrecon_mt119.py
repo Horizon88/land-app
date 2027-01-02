@@ -483,6 +483,7 @@ def extensions():
         len(terrain),
     )
     print(Counter(v["reason"] for v in terrain.values()))
+    route_check(pop, tables, archives, terrain)
     save(D / "extensions.json", tables)
     save(D / "extended.json", archives)
     save(D / "terrain.json", terrain)
@@ -498,6 +499,64 @@ fields = {
     "ravalli75/report": 575,
     "gate2-private/report": 568,
 }
+
+
+def route_check(pop, tables, archives, terrain):
+    """Apply the later native return evidence to the original coarse comparisons."""
+    roles = read(D.parent / "snowrecon_us_pilot120/roles.json")
+    for key, parts in roles.items():
+        route = "+".join(
+            sorted(i for i, t in parts.items() if t["return_on_lot_m"] > 0)
+        )
+        base = pop[route]
+        if base["fit"]["floor_m"] is not None:
+            continue
+        v = archives[key]
+        if "sensitivity" in v:
+            continue
+        v.update(
+            status="floor_sensitive",
+            route_lots=route.split("+"),
+            sensitivity=dict(fit=v["fit"], stations=v["stations"]),
+            fit=base["fit"],
+            stations=base["stations"],
+        )
+        t = terrain[key]
+        t.update(
+            status="floor_sensitive",
+            reason="no route floor",
+            sensitivity=dict(screen=t.pop("screen"), reason=t["reason"]),
+        )
+        for group in tables.values():
+            e = group["extensions"].get(key)
+            if not e:
+                continue
+            e["proxy_roles"] = e.pop("roles")
+            e["roles"] = {
+                i: dict(
+                    role="capacity_lot",
+                    return_on_lot_m=parts[i]["return_on_lot_m"],
+                    diagnostic_days=parts[i]["capacity_delta"],
+                )
+                for i in e["edges_m"]
+            }
+            if e["status"] == "floor_via_extension":
+                e.update(
+                    status="floor_sensitive",
+                    reason="no route floor",
+                    route_lots=v["route_lots"],
+                )
+
+
+def sensitivity_text(row, original, comparison):
+    trial = row["sensitivity"]
+    return (
+        f"Lot 28 carries all 423.44 m of the return. "
+        f"{row['fit']['n']} stations, sixth at {row['stations'][5]['km']:.3f} km. "
+        f"Lots outside 28 carry 0 m. Adding lot 20 shifts the pair’s fit center {comparison['shift_m']:.2f} m. "
+        f"Sixth station {original['stations'][5]['km']:.4f} → {trial['stations'][5]['km']:.4f} km. "
+        f"Sensitivity only · {trial['fit']['n']} stations, {trial['fit']['floor_m']:.3f} m. No start clearance or discretion."
+    )
 
 
 def early():
@@ -651,16 +710,17 @@ def render():
         k: root
         for root, r in comparisons.items()
         for k, t in r["extensions"].items()
-        if t["status"] == "floor_via_extension"
+        if t["status"] in ("floor_via_extension", "floor_sensitive")
     }
     points = {
         k: dict(lots=v["lots"], fit=v["fit"]) for k, v in {**extended, **pop}.items()
     }
     save(D / "map.json", points)
-    centers = {
-        k: dict(audit=(round(v["fit"]["lon"], 7), round(v["fit"]["lat"], 7)))
-        for k, v in points.items()
-    }
+    # Travel still describes the entire site, irrespective of route snow support.
+    centers = {}
+    for k, v in points.items():
+        location = extended.get(k, {}).get("sensitivity", v)["fit"]
+        centers[k] = dict(audit=(round(location["lon"], 7), round(location["lat"], 7)))
     with patch.object(parent.a.nw.n.access, "centers", return_value=centers):
         access = parent.a.nw.n.access.build(parent.cache / "story/access", [])
     travel = {k: parent.a.nw.n.travel(access, k) for k in centers}
@@ -689,7 +749,11 @@ def render():
             info = comparisons[root]["extensions"][k]
             t = terrain[k]
             detail = f"From {root} · shift {info['shift_m']:.2f} m · sixth station {pop[root]['stations'][5]['km']:.4f} → {sixth['km']:.4f} km."
-            if t["kind"] == "estimate":
+            if info["status"] == "floor_sensitive":
+                state = "sensitive"
+                title = "Floor-sensitive · no route floor"
+                detail = sensitivity_text(row, pop[root], info)
+            elif t["kind"] == "estimate":
                 z = t["screen"]["longest"]
                 detail += f" 10 m estimate · {z['upper_m']:.3f} m upper rise at longest path · {z['above_m']:.3f} m above floor. No qualifying upper terrain."
             else:
