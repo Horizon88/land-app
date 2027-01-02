@@ -132,6 +132,22 @@ export async function attach(anchor, id) {
       " · ",
       link("https://www.openstreetmap.org/node/" + n.osm, "Elevation © OpenStreetMap contributors"),
     );
+  if (baker && row.photo_review) {
+    const { checked, sources } = row.photo_review;
+    detail.append(
+      element("div", "From the high cell · " + n.distance_m.toFixed(3) +
+        " m · " + n.bearing_deg.toFixed(3) + "°"),
+      element("div", "Photo search · " + checked.slice(0, 10) + " UTC"),
+      element("div", "Neither Flickr result shows the Oregon peak. Both describe Mount Rainier in Washington. No Commons file identified Mount Ruth."),
+    );
+    const history = element("details", "");
+    history.append(element("summary", "Search results and errors"));
+    for (const r of sources)
+      history.append(element("p", r.source + " · " +
+        r.utc.slice(0, 19).replace("T", " ") + " UTC · HTTP " + r.status +
+        " · " + r.finding));
+    detail.append(history);
+  }
   if (row.retried)
     detail.append(
       element(
