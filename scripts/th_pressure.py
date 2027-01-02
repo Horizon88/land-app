@@ -30,8 +30,10 @@ from datetime import date, timedelta
 
 if __package__:
     from . import shards
+    from .land_classes import listing_pool
 else:
     import shards
+    from land_classes import listing_pool
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LIST = os.path.join(ROOT, "docs", "listings.json")
@@ -100,10 +102,13 @@ def main():
     recent = {}
     for area, items in (news.get("areas") or {}).items():
         recent[area] = [x for x in items if x.get("date", "") >= (today - timedelta(days=60)).isoformat()]
-    # area medians of $/m2 per type
+    def comp_key(r):
+        return area_of(r), r.get("tp"), listing_pool(r)
+
+    # area medians of $/m2 per type and use
     by = defaultdict(list)
     for r in rows:
-        if r.get("upm"): by[(area_of(r), r.get("tp"))].append(r["upm"])
+        if r.get("upm"): by[comp_key(r)].append(r["upm"])
     med = {k: statistics.median(v) for k, v in by.items() if len(v) >= 8}
     # same plot on several agencies: same type, size within 3%, price within 10%, within 1 km, other domain
     pinned = [r for r in rows if r.get("lat") is not None and r.get("m2") and r.get("usd")]
@@ -133,7 +138,7 @@ def main():
                       and abs(o["usd"] - r["usd"]) <= 0.10 * r["usd"] and km(o, r) <= 1 and domain(o["u"]) != domain(r["u"])}
             if len(others) >= 2: why.append((12, f"listed by {len(others) + 1} agencies"))
             elif len(others) == 1: why.append((8, "listed by 2 agencies"))
-        m = med.get((area_of(r), r.get("tp")))
+        m = med.get(comp_key(r))
         if m and r.get("upm") and r["upm"] < 0.7 * m: why.append((6, f"{r['upm'] / m:.0%} of the area's price per m²"))
         n = recent.get(area_of(r)) or []
         if n: why.append((min(15, 5 * len(n)), f"{len(n)} crackdown news item{'s' if len(n) > 1 else ''} for {area_of(r).title()} in 60 days"))

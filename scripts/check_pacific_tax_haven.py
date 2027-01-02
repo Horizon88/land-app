@@ -816,6 +816,13 @@ class EstateTest(HeldRows):
                     <ul class="lx-stats">{pairs("lx-stat", stats)}</ul><ul class="lx-details">{pairs("lx-card", cards)}</ul>
                     <div class="description-body">Mountain views over Boquete.</div>""")
 
+    def test_panama_tenure_beyond_public_excerpt(self):
+        page = self.panama_lx("Land & Farms", "Mountain farm", [("Sale Price", "$150,000"), ("Land Area", "10 ha")])
+        page.select_one(".description-body").string = "Mountain views. " * 50 + "Rights of possession."
+        row = pt.to_row("panamare", pt.panamare_page(page, pt.PANAMARE + "/property/ridge/"), TODAY)
+        self.assertNotIn("possession", row["desc"])
+        self.assertEqual(row["tenure"], "rights of possession")
+
     def test_panama_rechecks_cached_project_area_then_reuses_detail(self):
         url = pt.PANAMARE + "/property/ridge/"
         stats = [("Sale Price", "119,000 USD per lot"), ("Land Area", "83,357 m²")]
