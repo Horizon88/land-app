@@ -55,10 +55,7 @@ by nearest neighbour, not a 1 m canopy survey. No runout or safety conclusion.
 
 [Summit evidence](peak.json) is prepared for the existing viewer ID. The
 native high cell to GNIS profile rises overall with a dip between 60% and
-70%. Association is unresolved. No verified photograph. The static peaks120
-hook reads a fixed registry of reported or picked plots only. This new-files
-package leaves that registry intact. The new report shows the prepared
-summit, while the viewer continues to show the #793 plot.
+70%. Association is unresolved. No verified photograph. The follow-up below tests sightlines. The reported and picked registry is unchanged.
 
 [Rank 78](rank78.json) still misses return and road reach after the capacity
 addition. [Front 176](front176.json) received one successful TNM catalogue
@@ -80,7 +77,126 @@ roads and operating compare records, and evidence.collect and profile write
 the dated summaries. Temporary assets were deleted. The [meter](disk.jsonl)
 records 27,265,678 payload bytes. Shared caches remain intact.
 
-The merge keeps all #793 and main target keys, with main's existing values
-for four changed parcel shortcuts. The historical #793 test compares against
-8657757b and fails for those four keys. The focused union test checks both
-sets of direct targets and current main's parcel mappings.
+## 2 January follow-up · v21.27
+
+Before the main merge, four shortcuts in the historical 8657757b test pointed
+to older lists. Two now go to pilot120 and two to corners118. The old test
+failed after the merge. The replacement checks the key superset and resolves
+former destinations against the underlying dossier rows when a shortcut
+moves. Main and #815 agreed on every common value. Their union retained
+17,029 parcel keys, including 12 present only on #815. All ten focused tests
+passed at 336c49240. No subsequent registry change is needed.
+
+### Public evidence
+
+[Overlay and segment tables](evidence127.json) and the
+[dated request log](requests127.jsonl) supplement the prior records above.
+The screen retains the single lot and its native measurements.
+
+* **Title.** The existing GLO 401 stands for section 17. Section 18 remains
+  unverified. No patent images or reservations were inferred. Both East Crazy
+  Inspiration Divide exchange layers returned zero features intersecting the
+  lot envelope. The MLRS withdrawal union covers the entire 2,572,216.37 m²
+  footprint, the 427.74 m cat line and the 440.47 m descent. This includes an
+  authorized National Forest withdrawal (feature 46371). Other intersecting
+  records are status records. These boundaries do not establish which
+  restrictions burden this parcel. Neither active nor closed mining claims
+  intersected the approach envelope. DNRC mapped no trust surface tract in
+  the 2.7 km search buffer around the lot, including all eight contacts.
+* **Easements.** See the dated state cadastral, conservation, NCED and
+  PAD-US checks in diligence.json. No mapped easement intersects either
+  route. Unrecorded rights are unknown. MSDI Managed Areas includes the
+  district and national forest boundaries. An inventoried roadless area
+  overlaps 3,200.414 m² but intersects neither route. These administrative
+  layers do not resolve ownership.
+* **Winter.** Each row preserves the county inventory, jurisdiction, MDT
+  maintenance and plow distances. Class lengths reflect parcel geometry
+  under the line. They may overlap or leave gaps. The 386.126213 m gap is
+  entirely over ranch entity land. No public passage was established.
+  County 4897 explicitly excludes winter service on segments 110502164781
+  and 110502164730. MLRS right-of-way polygons intersect 705.482470 m and
+  64.759500 m on the last two segments. Beneficiaries and public access are
+  unknown. The national forest roads layer has no line crossing the lot.
+  The earlier EDW and MVUM timeouts after retry stand. No applicable static
+  MVUM or OSV designation was verified.
+* **Resort screen.** The three cached OpenSkiMap hashes and distances, all
+  eight contacts, the entity and full-mailing comparisons, control groups,
+  COS and improvement flags reproduced the archived records. The comparison
+  ran in memory. The prior planning document matrix, including unreadable
+  documents, remains in diligence.json. The additional ski permit catalogue
+  result did not establish a local permit boundary. Indirect affiliation,
+  permits and parent control remain unresolved.
+* **Sale.** The readable Montana index had zero exact parcel matches.
+  Redirects and blocked pages are unresolved. See sale_pages and the
+  earlier per-page searches. Absence from an index cannot establish
+  availability.
+* **Exposure and travel.** Nine distance bands summarize all 500 D8 cells.
+  The aspect bounds are numeric extrema clockwise from north, not circular
+  averages. Southern Gallatin Range is the covering forecast zone. Avalanche
+  review remains unresolved. The cached #322 calculation on the retained
+  outline reproduced all seven distances exactly at published precision.
+* **Summit.** [Prepared record](prepared_peaks.json) lists all eight GNIS
+  summits within 10 km and the source log. The nearest higher summit, Mans
+  Foot Mountain, lies at 233.898° and 1,732.274 m. Its 11.014° sightline is
+  below a 14.896° intervening terrain angle. Dome Mountain's margin is
+  smaller than 0.002° and cannot be resolved on this grid. No named summit
+  qualified in the sampled view. OSM and photo evidence remain unknown.
+  The viewer's reported and picked registry was left intact.
+
+The acquisition functions in probe127.py document the dated checks.
+Keep the recorded denials and backoff intervals. For offline verification
+run the package tests and browser.cjs. verify127.py uses the original
+acquisition scratch and cached geographic inputs to derive the summaries.
+
+### Front 176 · 2 January
+
+[Updated control and stop ledger](front127.json). The original Phase 4
+result is preserved. It lacked all 1,986,326 required cells. The state
+catalogue lists partial Dalton coverage, a complete Powell County footprint
+and Phase 6 in progress. A separate TNM OPR search timed out, then returned
+four Phase 6 tiles after the backoff. The NGS query returned no marks.
+
+The Powell quad 46112g6 HFDEM member passed the ZIP CRC. Its distributed
+grid is EPSG:6514 at 0.9144 m spacing. The original project catalogue
+describes feet. The distributed values span 1,647.38 to 2,220.76, with
+no vertical unit tag. The comparison treats them as metres, supported by
+the metre-tagged independent OPR heights. The cropped Powell sample covers
+the lot but leaves 102 cells outside the lot in the 5 m buffer untested.
+That is a crop limitation, not evidence of holes in the state product.
+
+The control windows are disjoint portions of the lot under four USGS tiles,
+not four independently surveyed sites. Each common mask was inset eight
+cells to avoid edge effects. Both surfaces were projected to the same
+metre grid, then sampled on the same 3 m analysis grid. The high point
+difference uses a common reference, so the floor cancels. The comparison
+uses the maximum continuous 15–25° drop and sustained steep classification.
+The full cell differences are also retained in the ledger as maxima.
+
+| OPR window | Powell minus OPR high, m | Return difference, m | Steep class |
+|---|---:|---:|---|
+| 357290 | −0.039063 | −0.119507 | unchanged |
+| 357291 | +0.036621 | −0.046387 | unchanged |
+| 358290 | −0.285645 | **−1.134277** | unchanged |
+| 358291 | −0.112793 | +0.153931 | unchanged |
+
+Three independent spatial windows met both 0.5 m thresholds. The fourth
+missed on return. These checks do not establish equivalence across the
+projects. Only the four original 1 m OPR tiles were used for the stop
+search. Each was read separately, hash-checked and removed. They were
+joined on native pixel boundaries before one reprojection to the buffered
+grid, with zero missing cells. No Powell samples filled gaps.
+
+For lot 28210501301010000, zero of 50,511 endpoints qualified. The longest
+return was 135.420166 m, 14.579834 m short. It started 20.800482 m above
+the six-station floor, ending 829.327370 m from a mapped road. Supported
+vertical was 220.413153 m and capacity was 1.318028 days. Steep share was
+1.663266% and the longest section was 13.242641 m. Resort status is
+unresolved. The ten contacts include two positive-edge same-group parcels
+and a point match. Neither edge addition carries the archived track or is
+needed for road reach. Additional capacity is unverified outside this
+window. Neither addition governs the fit. This result concerns the single
+lot only.
+
+Control sequence in control127.py used powell, compare(1.0), assemble,
+evaluate and publish. The request ledger includes both OPR reads and
+the Powell range. The control ledger records tile disposal.
