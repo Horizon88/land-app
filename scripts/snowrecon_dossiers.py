@@ -17,6 +17,7 @@ SOURCES = {
     "b71_r21": "snowrecon_b71_r21.sites",
     "salmon118": "layouts",
     "mt121": "layouts",
+    "crazies127": "layouts",
     "peaks118": "+peaks",
     "elko117": "corners windows",
     "b71_r20": "snowrecon_b71_r20.sites",
