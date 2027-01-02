@@ -749,6 +749,7 @@ def build_us():
             "us-weber-230070012-triple": "us-weber117",
             "us-weber-230070012-triple-freeze": "us-weber117",
             "us-ut117": "us-ut117",
+            "us-utah-forest-118": "us-ut117",
             "us-wy109": "us-near-miss-wy",
             "us-ut108": "us-ut101",
             "us-return73": "us-inholdings70",
