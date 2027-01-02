@@ -114,6 +114,7 @@ def results():
 
 def build():
     import snowrecon_maps117 as maps
+    from snowrecon_dossiers import install
     data = results()
     groups = group()
     e = read(D / "east.json")
@@ -271,7 +272,7 @@ def build():
             "<!--body-->", "\n".join(map(render, pieces[4:]))
         )
     )
-    maps.install(D / "index.html")
+    install(D / "index.html")
 
 if __name__ == "__main__":
     for op in sys.argv[1:]:

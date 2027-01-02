@@ -1112,6 +1112,11 @@ def report():
         ]:
             html.append(f"<dt>{term}</dt><dd>{val}</dd>")
         html.append('</dl><nav class="actions"></nav></div></article>')
+    from snowrecon_corners117 import tables as freeze_tables
+    freeze_tables(section, paragraph, table)
+    link = "../../../data/snowrecon_us_corners117/freeze.json"
+    md.append(f"[Withdrawal code and sources]({link})")
+    html.append(f'<a href="{link}">Withdrawal code and sources</a>')
     update.tables(section, paragraph, table)
     for slug in ("evidence", "results", "flow", "run"):
         link = "../../../data/snowrecon_us_broadwater116/" + slug + ".json"
@@ -1368,9 +1373,12 @@ def report():
     html.append("</details>")
     (DOC / "mt-43159405-163.md").write_text("\n\n".join(md) + "\n")
     template = Path("scripts/mt163.html.in").read_text()
-    (DOC / "mt-43159405-163.html").write_text(
-        template.replace("<!--content-->", "\n".join(html))
-    )
+    import snowrecon_dossiers as dossiers
+
+    page = DOC / "mt-43159405-163.html"
+    page.write_text(template.replace("<!--content-->", "\n".join(html)))
+    dossiers.broadwater()
+    dossiers.install(page)
 
 
 if __name__ == "__main__":
