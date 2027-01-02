@@ -8,10 +8,10 @@ main{max-width:1100px;width:90%;margin:1.5em auto}section{display:grid;grid-temp
 button,select{background:white;color:#164339;border:1px solid #73938b;padding:9px 14px;border-radius:9px;font:inherit;min-height:44px;max-width:100%}button[aria-pressed=true]{background:#164339;color:white}a{color:inherit}summary,button,select{cursor:pointer}select{margin-bottom:14px}article[data-state=missing_cache]{border-top:4px solid #c87531}
 </style></head><body>
 <header><small>SNOWRECON · MONTANA</small><h1>One station short</h1>
-<p>118 of 1,075 Montana layouts met the distance and terrain thresholds for a neighbour check. Four combinations gained a qualifying snow floor with evidence for each added lot. Two repeat the benchmark area. The other two lack qualifying upper terrain on the 10 m screen.</p>
-<p>Map points show layout centroids. The numbered stations are the next qualifying stations beyond the original five. The 60 km rule is unchanged. Estimates are for ranking only. No new lidar measurements or leads.</p>
+<p>118 of 1,075 Montana layouts met the distance and terrain thresholds for a neighbour check. Two Sweet Grass layouts recovered a floor. Two other triples are floor-sensitive. Their return lies entirely on lot 28, which has only five stations.</p>
+<p>Map points show fit centers. Floor-sensitive records use the route lot. The numbered stations are the next qualifying stations beyond the original five. The 60 km rule is unchanged. Estimates are for ranking only. No new lidar measurements or leads.</p>
 <p>20 older comparisons lack cached centroids. Additional layouts with missing footprints remain unresolved. See the <a href="../../../data/snowrecon_us_mt119/README.md">evidence index</a> and <a href="../../../data/snowrecon_us_mt119/extensions.json">all additions</a>.</p></header>
-<main><label>Show <select><option value="">All mapped layouts</option><option value="recovered">Floor via extension</option><option value="checked">Originals checked for additions</option><option value="listed">Other originals</option><option value="alternative">Other additions</option></select></label>
+<main><label>Show <select><option value="">All mapped layouts</option><option value="recovered">Floor via extension</option><option value="sensitive">Floor-sensitive</option><option value="checked">Originals checked for additions</option><option value="listed">Other originals</option><option value="alternative">Other additions</option></select></label>
 <section><!--cards--></section></main>
 <script>
 const cards=document.querySelectorAll('article');
