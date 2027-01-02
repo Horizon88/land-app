@@ -110,6 +110,8 @@ for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
 // The viewer resolves these measured lines through its dossier archive.
 for (const row of read("dossiers/b71_r20.json"))
   targets["D-b71_r20-" + row.id] = "dossier-b71_r20";
+for (const row of read("dossiers/b71_r21.json"))
+  targets["D-b71_r21-" + row.id] = "dossier-b71_r21";
 for (const [id, value] of candidates) if (value) parcels[id] = value.ref;
 writeFileSync(
   "docs/dossiers/targets.json",
