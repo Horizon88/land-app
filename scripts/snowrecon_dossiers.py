@@ -94,6 +94,8 @@ SOURCES = {
     "ut97": "@review.options",
     "ut100": "@review.options",
     "ut101": "@review.pair",
+    "ut119": "@population",
+    "mt119": "+map",
 }
 
 
@@ -353,6 +355,8 @@ def build_us():
                     label = str(key)
                 if name == "id102":
                     label = "Survey window · " + x["lots"][str(x["corner"])]["parcel"]
+                if name == "mt119":
+                    geometry = location_for(name, x, transform)
                 if name == "corners118":
                     label = f"MT {x['rank']} · " + label
                     geometry = location_for(name, x, transform)
@@ -746,6 +750,10 @@ def build_us():
     (OUT / "us-ut110.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
     reports.update(
         {
+            "us-weber-230070012-triple": "us-weber117",
+            "us-weber-230070012-triple-freeze": "us-weber117",
+            "us-ut117": "us-ut117",
+            "us-utah-forest-118": "us-ut117",
             "us-wy109": "us-near-miss-wy",
             "us-ut108": "us-ut101",
             "us-return73": "us-inholdings70",

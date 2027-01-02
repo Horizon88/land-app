@@ -166,3 +166,5 @@ One observation per row. SGID geometry and per-parcel county records were checke
 |39|Morgan|Yes|unresolved|2027-01-01|SGID LIR · Morgan parcel service · county spatial join at 99% mutual coverage|
 |40|Morgan|Yes|unresolved|2027-01-01|SGID LIR · Morgan parcel service · county spatial join at 99% mutual coverage|
 |41|Morgan|Yes|unresolved|2027-01-01|SGID LIR · Morgan parcel service · county spatial join at 99% mutual coverage|
+
+[Open on map](../../index.html?plot=D-us-weber117-230070012-230070013-230070039#snowrecon-dossier-us-weber117)
