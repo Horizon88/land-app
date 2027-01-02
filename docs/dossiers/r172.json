@@ -1,0 +1,146 @@
+[
+  {
+    "id": "f7d3736202f703bb5cf424404d3ed06f40ee76c35fb91e8c6512f1e267e6a679",
+    "plot": "f7d3736202f703bb5cf424404d3ed06f40ee76c35fb91e8c6512f1e267e6a679",
+    "label": "Survey window \u00b7 f7d3736202f7",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.15935093572534,
+        43.130264102787116
+      ]
+    }
+  },
+  {
+    "id": "b0c30781c359d0777660c98210478fdbd32af5f039726d2a07208b77b7fff82b",
+    "plot": "b0c30781c359d0777660c98210478fdbd32af5f039726d2a07208b77b7fff82b",
+    "label": "Survey window \u00b7 b0c30781c359",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.15935093572534,
+        43.130264102787116
+      ]
+    }
+  },
+  {
+    "id": "6ffb780bedeffdde467124435786e4581c645026433ef5a0873b451827a8eb2f",
+    "plot": "6ffb780bedeffdde467124435786e4581c645026433ef5a0873b451827a8eb2f",
+    "label": "Survey window \u00b7 6ffb780bedef",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.15859219335263,
+        43.12924294947693
+      ]
+    }
+  },
+  {
+    "id": "0dbbaa5f22b64203046f49de7a3c39ee56c648915f4023e3a2122504eeb2db1e",
+    "plot": "0dbbaa5f22b64203046f49de7a3c39ee56c648915f4023e3a2122504eeb2db1e",
+    "label": "Survey window \u00b7 0dbbaa5f22b6",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.0871949010021,
+        42.75673173432635
+      ]
+    }
+  },
+  {
+    "id": "0ea9dc32414bce1d296f2f92fd24db16121c012c0b296591709c63a155e5be64",
+    "plot": "0ea9dc32414bce1d296f2f92fd24db16121c012c0b296591709c63a155e5be64",
+    "label": "Survey window \u00b7 0ea9dc32414b",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.08725089493885,
+        42.7567124477116
+      ]
+    }
+  },
+  {
+    "id": "34c4433bc65e80f3617fb2bd27771e0fa3423f7681481ff679d5aae7695b48fb",
+    "plot": "34c4433bc65e80f3617fb2bd27771e0fa3423f7681481ff679d5aae7695b48fb",
+    "label": "Survey window \u00b7 34c4433bc65e",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.08721233578382,
+        42.75669547086191
+      ]
+    }
+  },
+  {
+    "id": "58f3deee4cdebbaf4f8e440ea6b5d54b8970c0c0942af22fe14e652d9acf3a54",
+    "plot": "58f3deee4cdebbaf4f8e440ea6b5d54b8970c0c0942af22fe14e652d9acf3a54",
+    "label": "Survey window \u00b7 58f3deee4cde",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.08725087108067,
+        42.756695441510935
+      ]
+    }
+  },
+  {
+    "id": "142aa46bd546c4a2030fc776ab49c1957a6a2b9b7e1ecd854f041327cb7fee43",
+    "plot": "142aa46bd546c4a2030fc776ab49c1957a6a2b9b7e1ecd854f041327cb7fee43",
+    "label": "Survey window \u00b7 142aa46bd546",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.08710004024567,
+        42.7567238759494
+      ]
+    }
+  },
+  {
+    "id": "ef95f25d571dd89b857d2d6556ce55ffdfdbc6299cd7ddcf57e5b54f7ee4c361",
+    "plot": "ef95f25d571dd89b857d2d6556ce55ffdfdbc6299cd7ddcf57e5b54f7ee4c361",
+    "label": "Survey window \u00b7 ef95f25d571d",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.08706338485248,
+        42.756728406557485
+      ]
+    }
+  },
+  {
+    "id": "58a084a891191881eea3cdb20204d97401a550e10df7e394f849e46dd7aec979",
+    "plot": "58a084a891191881eea3cdb20204d97401a550e10df7e394f849e46dd7aec979",
+    "label": "Survey window \u00b7 58a084a89119",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.84766878665295,
+        43.077299914725025
+      ]
+    }
+  },
+  {
+    "id": "6721e09be1166f0b54185871df7677e91f6608d61d28be0617ce24dff1db4547",
+    "plot": "6721e09be1166f0b54185871df7677e91f6608d61d28be0617ce24dff1db4547",
+    "label": "Survey window \u00b7 6721e09be116",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.93565957214156,
+        42.686965097425066
+      ]
+    }
+  },
+  {
+    "id": "0e8be75d26500632dc3cacd3db5b0124b6745624110debcf371b22feb1d1ddec",
+    "plot": "0e8be75d26500632dc3cacd3db5b0124b6745624110debcf371b22feb1d1ddec",
+    "label": "Survey window \u00b7 0e8be75d2650",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.93299402215087,
+        42.68735536454904
+      ]
+    }
+  }
+]

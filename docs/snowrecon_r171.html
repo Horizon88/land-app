@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hokkaido survey index · SnowRecon 171</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f1f5f3;
+        color: #143632;
+        font: 16px/1.5 system-ui;
+        overflow-wrap: anywhere;
+      }
+      main,
+      footer {
+        width: min(100% - 32px, 980px);
+        margin: auto;
+      }
+      header {
+        padding: 28px 0 12px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0 0 12px;
+      }
+      h1 {
+        font: 600 clamp(32px, 6vw, 56px) / 1.12 Georgia;
+      }
+      small,
+      dt {
+        font-size: 13px;
+        color: #40635a;
+      }
+      a {
+        color: #006658;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+        padding: 10px 0;
+      }
+      section,
+      article {
+        background: white;
+        border: 1px solid #cfddd7;
+        border-radius: 14px;
+        margin: 12px 0;
+        padding: 18px;
+      }
+      select,
+      input {
+        width: 100%;
+        padding: 12px;
+        background: white;
+        color: inherit;
+        border: 1px solid #8ea89d;
+        border-radius: 8px;
+        font: inherit;
+      }
+      .grid,
+      dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        gap: 10px;
+      }
+      dd {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      dl > div {
+        background: #f1f5f3;
+        padding: 10px;
+        border-radius: 6px;
+      }
+      nav {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      nav a {
+        display: inline-block;
+        background: #006658;
+        color: white;
+        padding: 10px 14px;
+        border-radius: 8px;
+        text-decoration: none;
+      }
+      #status {
+        color: #8e4815;
+        font-weight: 650;
+      }
+      li {
+        margin-bottom: 9px;
+      }
+      ul,
+      ol {
+        padding-left: 20px;
+      }
+      footer {
+        padding: 12px 0 40px;
+      }
+    </style>
+  </head>
+  <body><!-- dossier --><link rel="stylesheet" href="dossiers/links.css">
+<div class="dossier" data-report="r171"><a href="index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="dossiers/links.js"></script><!-- /dossier -->
+
+    <main>
+      <header>
+        <small>SNOWRECON　/　HOKKAIDO　/　171</small>
+        <h1>Hokkaido survey index</h1>
+        <p id="totals"></p>
+        <p>
+          Survey only. No new lead or pass. The road limit remains 1,000 m. A
+          road review carries a penalty for the excess distance.
+        </p>
+      </header>
+      <section>
+        <h2>Find a site</h2>
+        <div class="grid">
+          <label
+            >Municipality<select id="town">
+              <option value="">All municipalities</option>
+            </select></label
+          ><label
+            >Site ID or configuration<input type="search" id="filter"
+          /></label>
+        </div>
+        <p id="matches"></p>
+        <label>Survey record<select id="pick"></select></label>
+        <small
+          >Closest to Niseko, Rusutsu or Furano first where distances are
+          published. Records without distances follow.</small
+        >
+      </section>
+      <article id="site">
+        <h2 id="title"></h2>
+        <p id="status"></p>
+        <small id="identity"></small>
+        <nav id="actions"></nav>
+        <dl id="facts"></dl>
+        <p id="photo">
+          Peak photo: unknown (sources tried). Wikimedia Commons returned HTTP
+          403 for the first search near 留寿都村. No further searches on that
+          service. No image or licence verified.
+        </p>
+        <details>
+          <summary>Getting there · direct distances</summary>
+          <ul id="travel"></ul>
+        </details>
+        <details>
+          <summary>Resort and club checks · Rule 10</summary>
+          <p>
+            Affiliation, title, winter access, assessed value and availability
+            remain unknown unless documented. Missing building evidence is
+            unknown.
+          </p>
+          <div id="resorts"></div>
+        </details>
+      </article>
+      <section>
+        <h2>Public data availability</h2>
+        <p id="notice"></p>
+        <blockquote id="quote" lang="ja"></blockquote>
+        <p>
+          Reopening is gradual after safety checks. No alternate archive
+          location is named. The figures below describe live snow cells in the
+          road corridor. Lot boundaries remain unknown.
+        </p>
+        <details>
+          <summary id="cells"></summary>
+          <ul id="targets"></ul>
+        </details>
+        <details>
+          <summary>Prefectural forest · no holds released</summary>
+          <ul id="forest"></ul>
+        </details>
+        <details>
+          <summary id="rounds"></summary>
+          <ol id="receipts"></ol>
+        </details>
+        <p>
+          No new land available. Census blocked and terrain untested.
+          Recommended retry gap after the final round is 72 hours.
+        </p>
+        <a href="snowrecon_r171.json">Source receipts and exact figures</a>
+      </section>
+    </main>
+    <footer>
+      The 1,000 m road limit stands. Unresolved items are listed with the
+      sources tried.
+    </footer>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const d = await (await fetch("snowrecon_r171.json")).json();
+      const bar = document.querySelector(".dossier");
+      if (!bar.dataset.ready)
+        await new Promise((resolve) => {
+          const o = new MutationObserver(() => {
+            if (bar.dataset.ready) {
+              o.disconnect();
+              resolve();
+            }
+          });
+          o.observe(bar, { attributes: true });
+        });
+      const links = new Map(
+        [...bar.querySelectorAll("details a.plot-open")].map((a) => [
+          new URL(a.href).searchParams.get("plot"),
+          a,
+        ]),
+      );
+      function add(el, tag, text) {
+        const n = document.createElement(tag);
+        n.textContent = text;
+        el.append(n);
+        return n;
+      }
+      const roads = d.rows.filter((x) => x.penalty != null).length;
+      $("totals").textContent =
+        d.rows.length +
+        " records · " +
+        roads +
+        " road reviews · " +
+        (d.rows.length - roads) +
+        " waits and snow checks";
+      for (const town of new Set(d.rows.map((x) => x.town)))
+        $("town").add(new Option(town, town));
+      const names = {
+        strip: "Airstrip",
+        public: "Public airport",
+        airline: "Airline airport",
+        major: "Major airport",
+        centre: "Population centre",
+        "50k": "50,000+",
+        "100k": "100,000+",
+      };
+      function render() {
+        const x = d.rows.find((x) => x.id === $("pick").value);
+        $("site").hidden = !x;
+        if (!x) return;
+        history.replaceState(null, "", "#" + x.id);
+        $("title").textContent = x.town + " · " + x.count + " lots";
+        $("status").textContent =
+          x.status +
+          (x.town === "壮瞥町" ? " · Run 141 evidence Below floor" : "");
+        $("identity").textContent =
+          (x.config ? "Configuration " + x.config + " · " : "") + x.id;
+        const map = links.get(x.id).cloneNode(true);
+        map.textContent = "Open on map";
+        $("actions").replaceChildren(map);
+        add($("actions"), "a", "Run 171 deck").href =
+          "index.html?plot=" + x.id + "#snowrecon-r171";
+        add($("actions"), "a", "Source report").href =
+          "snowrecon_" + x.source + ".html#" + x.id;
+        $("facts").replaceChildren();
+        for (const [label, v] of [
+          ["Public road", x.road],
+          ["Road penalty", x.penalty],
+          ["Return median", x.median],
+          ["Return p25", x.p25],
+        ]) {
+          if (v == null) continue;
+          const box = add($("facts"), "div", "");
+          add(box, "dt", label);
+          add(box, "dd", v + " m");
+        }
+        $("travel").replaceChildren();
+        for (const [k, v] of Object.entries(x.travel))
+          add(
+            $("travel"),
+            "li",
+            names[k] + " · " + [v].flat().join(" · ") + " km",
+          );
+        $("resorts").replaceChildren();
+        if (!x.rule10)
+          $("resorts").textContent = "Unknown in the road inventory.";
+        else
+          for (const [k, v] of Object.entries(x.rule10))
+            add(
+              $("resorts"),
+              "p",
+              k.replaceAll("_", " ") + " · " + JSON.stringify(v),
+            );
+        document.body.dataset.ready = x.id;
+      }
+      function filter() {
+        const q = $("filter").value.trim().toLowerCase();
+        const rows = d.rows.filter(
+          (x) =>
+            (!$("town").value || x.town === $("town").value) &&
+            (x.id.includes(q) || String(x.config ?? "").includes(q)),
+        );
+        $("matches").textContent = rows.length + " matches";
+        $("pick").replaceChildren(
+          ...rows.map(
+            (x) =>
+              new Option(
+                x.town +
+                  " · " +
+                  (x.config ?? x.id.slice(0, 12)) +
+                  " · " +
+                  x.status,
+                x.id,
+              ),
+          ),
+        );
+        if (rows.some((x) => x.id === location.hash.slice(1)))
+          $("pick").value = location.hash.slice(1);
+        render();
+      }
+      $("town").onchange = filter;
+      $("filter").oninput = filter;
+      $("pick").onchange = render;
+      $("notice").textContent =
+        "AIGID announced a service suspension through January 3, 2027.";
+      $("quote").textContent = d.quote;
+      $("cells").textContent =
+        d.targets.length + " municipal archives · " + d.totalHa + " ha";
+      for (const x of d.targets)
+        add(
+          $("targets"),
+          "li",
+          x.town + " · " + x.file + " · " + x.liveHa + " ha · " + x.status,
+        );
+      for (const x of d.forest)
+        add(
+          $("forest"),
+          "li",
+          x.town + " · " + x.region + " · overlap unknown",
+        );
+      $("rounds").textContent =
+        d.rounds +
+        " of 3 rounds · " +
+        Object.keys(d.receipts).length +
+        " receipts including notice and photo check";
+      for (const [k, r] of Object.entries(d.receipts).sort())
+        add(
+          $("receipts"),
+          "li",
+          k +
+            " · " +
+            r.start +
+            " · " +
+            (r.http ? "HTTP " + r.http : r.error) +
+            " · " +
+            r.url,
+        );
+      filter();
+    </script>
+  </body>
+</html>

@@ -328,6 +328,7 @@ export async function archiveRows(name, read) {
 export async function archive(tab, read, wanted) {
   const name = tab.slice("dossier-".length);
   const unique = await archiveRows(name, read);
+  const pilot = ["us-pilot120", "us-mt119"].includes(name) ? await read("snowrecon_us/pilot120/cards.json") : null;
   const start = Math.max(
     0,
     Math.floor(
@@ -358,11 +359,11 @@ export async function archive(tab, read, wanted) {
         failure: "Historical survey only",
         amxLines: [
           label,
-          point
+          (name === "us-mt119" && !pilot[id]?.startsWith("Floor-sensitive") ? null : pilot?.[id]) ?? (point
             ? "Survey point only · no parcel outline"
             : label.includes("Survey window")
               ? "Terrain coverage only · not parcel boundaries"
-              : "Source survey geometry",
+              : "Source survey geometry"),
           "Original verdict applies · no promotion",
         ],
       },

@@ -9731,7 +9731,22 @@
   "pano_deg": 0,
   "relief_m": 8,
   "view_v": 3,
-  "view_score": 66
+  "view_score": 66,
+  "first_seen": "2026-10-26",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "on-market \u226590d",
+    8
+   ]
+  ],
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 17,
+  "rank_tier": "weak"
  },
  {
   "cf": "USA",
@@ -11057,11 +11072,21 @@
   "ski_km": 28.31,
   "ski_r": "Cleary Summit",
   "ski_lifts": 3,
-  "cat_vert": 105,
-  "cat_vert3": 124,
-  "cat_ski": 0.0,
-  "cat_snow": "Denali / Alaska Range south \u00b7 229 km",
-  "cat_score": 9
+  "first_seen": "2026-12-17",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 30,
+  "distress_breakdown": [
+   [
+    "on-market \u2265365d",
+    30
+   ]
+  ],
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 0,
+  "rank_tier": "weak"
  },
  {
   "cf": "USA",
@@ -11090,11 +11115,21 @@
   "coast_km": null,
   "ski_km": null,
   "ski_r": "",
-  "cat_vert": 8,
-  "cat_vert3": 35,
-  "cat_ski": 0.0,
-  "cat_snow": "Denali / Alaska Range south \u00b7 75 km",
-  "cat_score": 5
+  "first_seen": "2026-12-17",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "on-market \u226590d",
+    8
+   ]
+  ],
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 0,
+  "rank_tier": "weak"
  },
  {
   "cf": "USA",
@@ -11346,7 +11381,7 @@
   "rb": "src:mirr",
   "source": "Mirr Ranch Group",
   "foreign_note": "USA: no federal bar on foreign ownership; some states restrict agricultural land and AFIDA reporting applies to farm/ranch land. Verify water rights and easements.",
-  "first_seen": "2027-01-01",
+  "first_seen": "2026-12-18",
   "loc_approx": false,
   "state": "WY",
   "m2": 36178928.4,
@@ -11355,7 +11390,15 @@
   "upm": 0.097,
   "coast_km": null,
   "ski_km": null,
-  "ski_r": ""
+  "ski_r": "",
+  "days_on_market": 15,
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 0,
+  "rank_tier": "weak"
  },
  {
   "cf": "USA",
@@ -11414,7 +11457,7 @@
   "rb": "src:livewater",
   "source": "Live Water Properties",
   "foreign_note": "USA: no federal bar on foreign ownership; some states restrict agricultural land and AFIDA reporting applies to farm/ranch land. Verify water rights and easements.",
-  "first_seen": "2027-01-01",
+  "first_seen": "2026-12-18",
   "loc_approx": false,
   "state": "WA",
   "m2": 202343000.0,
@@ -11423,7 +11466,15 @@
   "upm": 0.043,
   "coast_km": null,
   "ski_km": null,
-  "ski_r": ""
+  "ski_r": "",
+  "days_on_market": 15,
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 0,
+  "rank_tier": "weak"
  },
  {
   "cf": "Paraguay",
@@ -11509,7 +11560,7 @@
   "m2": 8400000.0,
   "plot_m2": 8400000.0,
   "ac": 2075.683,
-  "first_seen": "2027-01-01",
+  "first_seen": "2027-01-02",
   "coast_km": 16.32,
   "ski_km": null,
   "ski_r": "",
@@ -11573,7 +11624,7 @@
   "m2": 3500000.0,
   "plot_m2": 3500000.0,
   "ac": 864.868,
-  "first_seen": "2027-01-01",
+  "first_seen": "2027-01-02",
   "coast_km": 10.28,
   "ski_km": null,
   "ski_r": "",
@@ -12659,7 +12710,7 @@
   "source": "PanamaRE",
   "foreign_note": "Panama: territorial tax - foreign-source income untaxed; no tax on foreign dividends/interest. Foreigners can hold titled freehold in their own name or via a company; restrictions within 10 km of borders and on some islands; many beach/island plots are ROP rights-of-possession, not titled - insist on titled land. Transfer tax 2%, annual property tax with primary-home exemption up to USD 120k.",
   "foreign_friction": 0,
-  "first_seen": "2027-01-01",
+  "first_seen": "2026-12-31",
   "loc_approx": false,
   "m2": 1400000,
   "plot_m2": 1400000,
@@ -12676,6 +12727,14 @@
   "relief_m": 89,
   "view_v": 3,
   "view_score": 56,
+  "days_on_market": 2,
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 8,
+  "rank_tier": "weak",
   "upm": 0.057
  },
  {
@@ -12711,6 +12770,14 @@
   "coast_km": 9.6,
   "ski_km": null,
   "ski_r": "",
+  "days_on_market": 1,
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "bench": {
+   "flag": "verify area"
+  },
+  "rank_score": 0,
+  "rank_tier": "weak",
   "upm": 0.0
  },
  {

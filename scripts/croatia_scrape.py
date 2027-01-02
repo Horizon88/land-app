@@ -41,6 +41,7 @@ import requests
 
 if __package__:
     from . import shards
+    from .land_classes import land_use
     from .listings_update import edit_listings
     from .pacific_tax_haven import Blocked, CARRY, Disallowed, PATH
     from .tax_havens_global_scrape import TimedFetcher
@@ -48,6 +49,7 @@ if __package__:
     from .view_fields import TOWN_PIN
 else:
     import shards
+    from land_classes import land_use
     from listings_update import edit_listings
     from pacific_tax_haven import Blocked, CARRY, Disallowed, PATH
     from tax_havens_global_scrape import TimedFetcher
@@ -299,6 +301,23 @@ def row(kind, ad, asks=None):
                   imgs=[f"{SITE}/api/image/direct/{images[0]}"] if images else [],
                   perks=[], r=50, rb=SRC, source="Index Oglasi",
                   loc_approx=lat is None or not ad.get("isPreciseLocation"))
+    if tp == "land":
+        summary = ad.get("summary") or {}
+        # Tip zemljišta is more specific than the card's intended use. In
+        # particular, "Ostalo" occurs on both building and agricultural plots.
+        label = summary.get("landType") or ad.get("landType") or summary.get("landUse")
+        if isinstance(label, dict):
+            label = label.get("name")
+        specific = land_use({"land_type": label}) if isinstance(label, str) else None
+        if specific:
+            result["land_type"] = specific
+        elif not land_use(result):
+            # Numeric landUse 1 (Komercijalno) and 2 (Stambeno) are also
+            # printed in summaryLine. Keep just the class when the title is silent.
+            use = land_use({"land_use": ad.get("summaryLine")})
+            if use or summary.get("landUse") in (1, 2):
+                result["land_type"] = use or "building"
+        result["land_class"] = land_use(result) or "unknown"
     if usd is None:
         result.update(poa=True, upm=None)
     if type(rooms) is int and 0 < rooms < 50:
@@ -447,6 +466,8 @@ def merge(rows, fresh, today=None):
         old = index.get(item["u"])
         if old is not None and (old.get("cf") != CF or (old.get("rb") or "").split("+")[0] != SRC):
             continue   # someone else's row
+        if old and old.get("loc_src") == "listing_photos_orthophoto" and item.get("loc_approx"):
+            item.update({k: old[k] for k in ("lat", "lon", "loc_approx", "loc_src")})
         if item["lat"] is None:
             if old is None or old.get("lat") is None:
                 skipped += 1
@@ -465,10 +486,13 @@ def merge(rows, fresh, today=None):
         # and a town-pin marker once the portal gives coordinates.
         item.update({k: v for k, v in old.items()
                      if k not in item and k != "loc_src" and not (moved and k in CARRY)})
-        if incoming.get("poa") != old.get("poa"):
+        if item["tp"] == "land":
+            item["land_class"] = land_use(item) or "unknown"
+        price_changed = incoming.get("poa") != old.get("poa")
+        if price_changed or item.get("land_class") != old.get("land_class"):
             for key in ("distressed", "comp", "bench", "rank_score", "rank_tier", "rank_reasons"):
                 item.pop(key, None)
-            if item["usd"] is not None:
+            if price_changed and item["usd"] is not None:
                 item.pop("poa", None)
                 item.pop("upm", None)
         if old.get("desc") and not old["desc"].startswith("Asking €"):

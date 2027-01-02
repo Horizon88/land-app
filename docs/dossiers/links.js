@@ -130,6 +130,20 @@ for (const [i, row] of entries.entries()) {
     byKey.set(label.split("|")[0], i);
 }
 function match(el) {
+  if (el.dataset.reportRow) return byKey.get(el.dataset.reportRow) ?? -1;
+  if (name === "us-queue113") {
+    const rank = el.cells
+      ? el.cells[0].textContent.match(/^Rank (\d+)/)?.[1]
+      : el.id.split("-").at(-1);
+    return byKey.get("rank-" + rank) ?? -1;
+  }
+  if (["us-residual114", "us-carbon116"].includes(name))
+    return byKey.get(el.id) ?? -1;
+  if (name === "us-ravalli-113") {
+    const stop = el.querySelector('a[href^="ravalli/alternative/stop-"]');
+    if (stop) return byKey.get("stop-" + stop.textContent) ?? -1;
+    return byKey.get(["1", "2", "3", "4", "stop-8"][el.sectionRowIndex]) ?? -1;
+  }
   if (name === "us-queue112") {
     if (el.closest("#additions")) {
       const block = document.getElementById(
@@ -289,6 +303,8 @@ function refresh() {
       (name === "us-queue112"
         ? ",tbody tr:not([data-mapped]),#montana tbody details p:not([data-mapped])"
         : "") +
+      (name === "us-queue113" ? ",#montana tbody tr:not([data-mapped])" : "") +
+      (name === "us-ravalli-113" ? ",table:is(:first-of-type,:nth-of-type(2),:last-of-type) tbody tr:not([data-mapped])" : "") +
       (name === "us-mtqueue111" ? ",main > section:not([data-mapped])" : "") +
       (name === "us-cascades" ? ",#cards > details:not([data-mapped])" : "") +
       (name === "us-mt96-157"
@@ -297,6 +313,7 @@ function refresh() {
       (name === "us-sweep100" ? ",article details:not([data-mapped])" : ""),
   )) {
     if (!el.textContent.trim() || el.querySelector("a.plot-open")) continue;
+    if (name === "us-ravalli-113" && !el.cells) continue;
     const title = el.querySelector("h2,h3")?.textContent;
     if (
       (name === "us-s2p90" && title === "Sweet Grass") ||

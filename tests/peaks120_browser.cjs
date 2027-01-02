@@ -13,6 +13,11 @@ const data = JSON.parse(
     let thumbnail;
     for (const [plot, tab, expected] of [
       [
+        "D-us-weber117-230070012-230070013-230070039",
+        "dossier-us-weber117",
+        "weber",
+      ],
+      [
         "D-us-discretion-wy-7f02d6365d694e37",
         "dossier-us-discretion-wy",
         "photo",
@@ -22,7 +27,8 @@ const data = JSON.parse(
         "dossier-us-discretion-wy",
         "photo",
       ],
-      ["MT-4794AFC2C63919B1", "owner-blocks", "unknown"],
+      ["MT-4794AFC2C63919B1", "owner-blocks", "fairview"],
+      ["D-us-peaks118-b21f5fd90ce4abdb", "dossier-us-peaks118", "unknown"],
       ["D-us-peaks118-b21f5fd90ce4abdb", "dossier-us-peaks118", "negative"],
       [
         "MB-25033610101010000-25033611101010000-25033614101010000",
@@ -100,7 +106,11 @@ const data = JSON.parse(
         (await page.locator(".snow-progress").innerText()).includes(plot),
       );
       const body = await card.innerText();
-      if (expected === "photo") {
+      if (expected === "weber") {
+        assert.equal(data.aliases[plot], "D-us-peaks118-c7433216734342c8");
+        assert.match(body, /Herd Mountain/);
+        assert.match(body, /availability unknown/);
+      } else if (expected === "photo") {
         assert.match(body, /Elk Mountain/);
         if (process.env.PEAK_LIVE) {
           const image = card.locator("img");
@@ -112,6 +122,22 @@ const data = JSON.parse(
         assert.equal(
           await card.locator("a").first().getAttribute("href"),
           data.plots[data.aliases[plot]].photos[0].url,
+        );
+      } else if (expected === "fairview") {
+        assert.match(body, /Fairview Peak · 3098 m elevation · 943 m away/);
+        assert.match(body, /© EcoFlight/);
+        assert.match(body, /Noncommercial use/);
+        assert.doesNotMatch(body, /CC BY|availability unknown|No photo found/);
+        const gallery = card.locator(
+          'a[href="https://ecoflight.org/flight/crazy-mountains/"]',
+        );
+        assert.equal(await gallery.count(), 4);
+        await card.locator("summary").click();
+        assert.match(await card.innerText(), /GNIS 783272/);
+        assert.match(await card.innerText(), /affiliation unresolved/);
+        assert.equal(
+          await card.locator("details a").getAttribute("href"),
+          "https://www.openstreetmap.org/node/357934790",
         );
       } else if (expected === "excluded")
         assert.match(body, /resort or club land/i);
@@ -126,16 +152,16 @@ const data = JSON.parse(
       assert.ok(await card.evaluate((n) => n.scrollWidth <= n.clientWidth + 1));
       // Replay the insertion on the current card, preserving all other DOM.
       await card.evaluate(async (node, id) => {
-        const { attach } = await import('/snowrecon_us/peaks120/card.js');
-        const anchor = document.querySelector('#snowEarth');
-        const body = node.closest('.snow-body');
+        const { attach } = await import("/snowrecon_us/peaks120/card.js");
+        const anchor = document.querySelector("#snowEarth");
+        const body = node.closest(".snow-body");
         node.remove();
         const snapshot = body.innerHTML;
         await attach(anchor, id);
-        const added = body.querySelector('[data-us-peak]');
-        if (added.dataset.usPeak !== id) throw Error('Wrong plot');
+        const added = body.querySelector("[data-us-peak]");
+        if (added.dataset.usPeak !== id) throw Error("Wrong plot");
         added.remove();
-        if (snapshot !== body.innerHTML) throw Error('Existing card changed');
+        if (snapshot !== body.innerHTML) throw Error("Existing card changed");
       }, plot);
       assert.deepEqual(errors, []);
       await page.close();
