@@ -8419,6 +8419,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       </div>`;
 
     const onPlotGeometry=bindEarth(triageCard.querySelector('#snowEarth'),pid,active.highlights);
+    if(reviews.country(snowTab)==='USA'||snowTab.startsWith('dossier-us-')){
+      const anchor=triageCard.querySelector('#snowEarth');
+      import('./snowrecon_us/peaks120/card.js').then(m=>m.attach(anchor,pid)).catch(()=>{});
+    }
     const lotFocus=triageCard.querySelector('#landLot');
     if(lotFocus && slides) lotFocus.closest('label').hidden=true;
     for(const button of triageCard.querySelectorAll('#landPick button')) button.onclick=()=>{
