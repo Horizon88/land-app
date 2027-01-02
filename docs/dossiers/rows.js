@@ -328,6 +328,8 @@ export async function archiveRows(name, read) {
 export async function archive(tab, read, wanted) {
   const name = tab.slice("dossier-".length);
   const unique = await archiveRows(name, read);
+  const report = name === "b71_r27" ? await read("snowrecon_b71_r27.json") : null;
+  const attempts = report && new Map(report.frontier.map(x => [x.shape, x]));
   const start = Math.max(
     0,
     Math.floor(
@@ -336,6 +338,9 @@ export async function archive(tab, read, wanted) {
   );
   return unique.slice(start, start + 100).map(({ id, label, geometry }) => {
     const key = "D-" + name + "-" + id;
+    const trial = attempts?.get(id);
+    const site = report?.newSites[id];
+    const grade = site?.cat?.native?.peak;
     const members = geometry.geometries;
     const [lon, lat] = (members?.[0] || geometry).coordinates.flat(Infinity);
     const point =
@@ -358,7 +363,11 @@ export async function archive(tab, read, wanted) {
         failure: "Historical survey only",
         amxLines: [
           label,
-          name === "b71_r26" && geometry.type === "LineString"
+          trial
+            ? `Lift miss · ${trial.reason === "pitch" ? "Pitch" : "Cross-slope"} shortfall ${trial.margin}° · Cross-slope ${trial.attempt.cross_deg}° · ${trial.coverage} · Road ${trial.road.exact ? "" : "≤ "}${trial.known} m`
+            : site
+            ? `Unresolved · ${site.status} · ${site.group.length} lots · Lift trace · Road ${site.road.exact ? "" : "≤ "}${site.road.upperM} m · ${grade ? "Native upper route maximum " + grade + "°" : "Upper route unknown"} · Steep terrain and avalanche exposure warning. Affiliation, winter access, rights and valuation unknown.`
+            : name === "b71_r26" && geometry.type === "LineString"
             ? "Survey pass, pre-report items open (frozen 2027-01-02). Affiliation, winter access, rights, valuation, title restrictions and availability unknown. Re-check only on new evidence. Steep terrain and avalanche exposure warning"
             : name === "b71_r25" && geometry.type === "LineString"
             ? "Survey pass, pre-report items open: affiliation, winter access, rights, valuation, title restrictions and sale status unknown. Steep terrain and avalanche exposure warning"
