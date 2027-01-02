@@ -14,6 +14,7 @@ US = DOC / "snowrecon_us"
 # @ refers to the original run in data/, + to the old snowrecon_us_ prefix.
 SOURCES = {
     "salmon118": "layouts",
+    "mt121": "layouts",
     "peaks118": "+peaks",
     "elko117": "corners windows",
     "mask70": "+AK-triage +NV-triage",
