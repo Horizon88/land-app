@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montana return ends · SnowRecon field notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:68rem;padding:1.15rem;color:#183e39;background:#f4f4ed;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{max-width:46rem}h1,h2,h3{line-height:1.1;letter-spacing:-.035em;margin:.6rem 0}h1{font-size:clamp(2rem,5vw,3.4rem)}small,summary{font-weight:650}small{color:#895323}p{margin:.7rem 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;align-items:start}
+article,aside{padding:1rem;border-radius:12px;background:#fff;border:1px solid #d7ddd4}
+article:first-child{border-top:4px solid #b56d1f}article.pinned{outline:3px solid #bd7027}
+aside{margin:1rem 0}button,a{color:#15534b;display:inline-block;padding:.6rem;font:inherit}
+button{background:white;border:1px solid #51756c;border-radius:8px;min-width:4.8rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#15534b}
+summary{cursor:pointer;padding:.65rem 0}svg{width:100%;height:145px;display:block;background:#f4f8f6;border-radius:8px}
+nav{display:flex;gap:.4rem;margin-top:1rem}nav a{margin-left:auto}
+</style><body><!-- dossier --><link rel="stylesheet" href="../../dossiers/links.css">
+<div class="dossier" data-report="us-ends123"><a href="../../index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="../../dossiers/links.js"></script><!-- /dossier -->
+<header><small>MONTANA · PRIVATE RETURN SEARCH</small>
+<h1>From 1,167 returns to 12 layouts</h1>
+<p>One Park County lot has a 153.73 m return close enough to a mapped road. Its steep terrain, possible resort affiliation and winter access still need review. Ten other layouts miss the return or road threshold. One has incomplete lidar.</p>
+<a href="README.md">Method and limits</a><a href="ends.json">Ranked ends</a><a href="roles.json">Lot roles</a><a href="rule10.json">Resort checks</a></header>
+<label>Show <select><option value="all">All layouts</option><option value="held">On hold</option><option value="short">Below threshold</option><option value="pending">Pending lidar</option><option value="saved">Saved</option></select></label>
+<p id="count" aria-live="polite"></p><main></main><script>
+const main=document.querySelector('main'),select=document.querySelector('select')
+function travel(d){
+ return `<p>Getting there · km<br>Airstrip ${d.strip} · public ${d.public} · airline ${d.airline} · major ${d.major}<br>Town ${d.town} · 50k ${d.city50k} · 100k ${d.city100k}</p>`
+}
+
+function card(group,key,row,body){
+ const article=document.createElement('article'),id=group+'-'+key,storage='ends123:'+id
+ article.dataset.layout=row.id
+ article.id=id;if(group==='excluded')article.className='excluded';article.dataset.group=group;article.dataset.status=row.status
+ article.innerHTML=`<small>${row.label} · ${row.status.toUpperCase()}</small>${body}
+ <nav><button>Keep</button><button>Pass</button><a href="#${id}">Pin</a></nav>`
+ const mark=()=>article.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(localStorage.getItem(storage)===b.textContent)))
+ article.querySelectorAll('button').forEach(b=>b.onclick=()=>{localStorage.setItem(storage,b.textContent);mark()})
+ mark();main.append(article)
+}
+function filter(){
+ let n=0
+ for(const a of main.children){
+  const pin=a.id===location.hash.slice(1),v=select.value
+  a.classList.toggle('pinned',pin)
+  a.hidden=!pin&&!(v==='all'||v===a.dataset.group||v===a.dataset.status||(v==='saved'&&localStorage.getItem('ends123:'+a.id)))
+  if(!a.hidden)n++
+ }
+ document.querySelector('#count').textContent=n+' of '+main.children.length+' records'
+}
+const fmt=(n,u=' m')=>n==null?'unknown':n+u
+
+async function show(){
+ const rows=await fetch('layouts.json').then(r=>r.json())
+ for(const r of rows){
+
+ const t=r.terrain,f=r.governing_fit||r.fit,sw=r.native?.sweep
+ const body=`<h2>${r.parcels.join(' + ')}</h2><p><strong>${r.reason}</strong></p>
+ ${t?`<p>Return · <b>${fmt(t.return_m)}</b><br>Road from that stop · ${fmt(t.road_m)}<br>Best return within 1 km of road · ${fmt(sw.inside?.drop_m)}<br>Stops clearing return, road and start · ${sw.above_within}</p>
+ <p>Start minus floor · ${fmt(r.start_margin_m)}<br>Supported vertical · ${fmt(t.vertical_m)}<br>Capacity · ${t.days} days</p>
+ <p>Over 35° · ${t.steep_pct}%<br>Longest sustained stretch · ${fmt(t.sustained_m)}<br>Overhead exposure · ${r.native.route.exposure.area_m2} m²</p>`:""}
+ <p>Snow floor · ${fmt(f.floor_m)}<br>${f.n} stations · r² ${f.r2}<br>10 m estimates · median ${fmt(r.median_m)} · p90 ${fmt(r.p90_m)}</p>
+ ${r.diligence?`<p>Ranch entity · no direct resort match. No mapped easement found in three sources. Deed terms, lawful access, winter service and sale status are unknown.</p>`:""}
+ ${travel(r.travel)}
+ <details><summary>Evidence and lot checks</summary><pre style="white-space:pre-wrap">${JSON.stringify({...r,outline:undefined},null,2)}</pre></details>`
+ card(r.status,r.id,r,body)
+ }
+ function pin(){filter();main.querySelector('.pinned')?.scrollIntoView()}
+ select.onchange=filter;addEventListener('hashchange',pin);pin()
+ }
+show()
+</script></body></html>

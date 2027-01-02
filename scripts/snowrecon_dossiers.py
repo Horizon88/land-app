@@ -16,6 +16,7 @@ SOURCES = {
     "salmon118": "layouts",
     "mt121": "layouts",
     "sweep122": "layouts",
+    "ends123": "layouts",
     "peaks118": "+peaks",
     "elko117": "corners windows",
     "mask70": "+AK-triage +NV-triage",
