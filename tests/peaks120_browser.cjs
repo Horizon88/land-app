@@ -13,6 +13,11 @@ const data = JSON.parse(
     let thumbnail;
     for (const [plot, tab, expected] of [
       [
+        "D-us-weber117-230070012-230070013-230070039",
+        "dossier-us-weber117",
+        "weber",
+      ],
+      [
         "D-us-discretion-wy-7f02d6365d694e37",
         "dossier-us-discretion-wy",
         "photo",
@@ -100,7 +105,11 @@ const data = JSON.parse(
         (await page.locator(".snow-progress").innerText()).includes(plot),
       );
       const body = await card.innerText();
-      if (expected === "photo") {
+      if (expected === "weber") {
+        assert.equal(data.aliases[plot], "D-us-peaks118-c7433216734342c8");
+        assert.match(body, /Herd Mountain/);
+        assert.match(body, /availability unknown/);
+      } else if (expected === "photo") {
         assert.match(body, /Elk Mountain/);
         if (process.env.PEAK_LIVE) {
           const image = card.locator("img");
