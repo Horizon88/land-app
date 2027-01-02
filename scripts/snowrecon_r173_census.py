@@ -4,7 +4,7 @@ import json, hashlib, re
 from itertools import combinations
 from collections import defaultdict
 from snowrecon_r172 import data, CACHE, DOC
-from snowrecon_r160_roads import network, local, sh, m
+from snowrecon_r160_roads import network, local, geo, sh, m
 from snowrecon_crb_belt import fingerprint
 from snowrecon_field102 import permitted_footprint
 
@@ -66,7 +66,30 @@ def seeds_of(groups):
     return [g[0] for g in groups if len(g) == 1]
 
 
+def union(g, gs, lots):
+    if any("trim" in lots[k] for k in g):
+        return geo(
+            sh.union_all(
+                [
+                    (
+                        sh.geometry.shape(lots[k]["trim"])
+                        if "trim" in lots[k]
+                        else local(gs[k])
+                    )
+                    for k in g
+                ]
+            )
+        )
+    return sh.union_all([gs[k] for k in g])
+
+
 def census():
+    from snowrecon_forest import load_kind
+
+    forest = CACHE / "hok-b71-r5/A13-15_01_GML.zip"
+    pin = hashlib.sha256(forest.read_bytes()).hexdigest()
+    assert pin == "1bd1bb84f0840a1829a92406de21dc4fe2965170e6ae12e4778d5dc3f6475d9a"
+    projected = {}
     a = data("otaru_r142")
     tree, refs, pins = roads()
     lots = {}
@@ -79,11 +102,27 @@ def census():
         d = p.distance(tree.geometries[i])
         row = lots[k] = dict(road=d, source=refs[i], area=p.area)
         assert abs(p.area - x["area"]) < 1e-5
+        projected[k] = p
         if x["overlaps"]:
-            row.update(
-                pending=x["overlaps"],
-                reason="Need original forest polygon to trim and reconnect remainder",
+            assert (
+                x["blocks"] == ["hoan"]
+                and not x["building_m2"]
+                and min(x["area_m"], x["piste_m"], x["lift_m"]) > 0
             )
+            zones = load_kind(
+                forest, "hoan", z.envelope.buffer(0.001), simplify=False, windowed=True
+            )
+            rem, evidence = permitted_footprint(p, {"hoan": local(sh.union_all(zones))})
+            projected[k] = rem
+            i = tree.nearest(rem)
+            row.update(
+                trim=sh.geometry.mapping(rem),
+                permittedArea=rem.area,
+                public=evidence,
+                road=rem.distance(tree.geometries[i]),
+                source=refs[i],
+            )
+            gs[k] = z
             continue
         assert not any(
             x["zones"][s]
@@ -99,8 +138,8 @@ def census():
         gs[k] = z
     edges = []
     for u, v in combinations(gs, 2):
-        cut = gs[u].intersection(gs[v])
-        if cut.length and local(cut).buffer(-2.5).is_empty:
+        cut = projected[u].intersection(projected[v])
+        if cut.length and cut.buffer(-2.5).is_empty:
             edges.append((u, v))
     # Two closest approaches. 600 m is a sampling window only.
     seeds = {k for k in gs if lots[k]["road"] <= 600}
@@ -118,7 +157,7 @@ def census():
     for k in seeds:
         visit({k})
     groups = sorted(groups, key=lambda g: (len(g), g))
-    geoms = [sh.union_all([gs[k] for k in g]) for g in groups]
+    geoms = [union(g, gs, lots) for g in groups]
     seen = history(groups, geoms)
     sets = {}
     for g, z in zip(groups, geoms):
@@ -127,6 +166,8 @@ def census():
         sets[h] = dict(members=g, prior=sorted(seen[g]))
     return dict(
         archive=a["archive"],
+        forest=pin,
+        trimCRS="EPSG:32654",
         roads=pins,
         lots=lots,
         seeds=sorted(seeds),
