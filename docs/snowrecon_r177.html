@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hokkaido road corridors · Run 177</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f3f6f4;
+        color: #15332d;
+        font: 16px/1.55 system-ui;
+      }
+      main {
+        max-width: 48rem;
+        margin: auto;
+        padding: 1.2rem;
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: #036357;
+      }
+      h1 {
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.1;
+        margin: 0.5rem 0;
+      }
+      section {
+        background: white;
+        border: 1px solid #cedfd9;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin: 1rem 0;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+      select {
+        width: 100%;
+        font: inherit;
+        padding: 0.6rem;
+        color: inherit;
+        background: white;
+      }
+      small {
+        letter-spacing: 0.1em;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: bold;
+      }
+      li {
+        margin: 0.35rem 0;
+      }
+      #open {
+        display: inline-block;
+        color: white;
+        background: #105949;
+        padding: 0.6rem 1rem;
+        border-radius: 0.4rem;
+      }
+      ul {
+        padding-left: 1.2rem;
+      }
+    </style>
+  </head>
+  <body><!-- dossier --><link rel="stylesheet" href="dossiers/links.css">
+<div class="dossier" data-report="r177"><a href="index.html#snowrecon">← Back to map viewer</a></div><script type="module" src="dossiers/links.js"></script><!-- /dossier -->
+
+
+    <main>
+      <small>HOKKAIDO / RUN 177</small>
+      <h1>How much descent is possible?</h1>
+      <p id="summary"></p>
+      <section>
+        <h2>Twenty closest return checks</h2>
+        <p>
+          Twelve Otaru configurations use one route lot. Their measured median
+          falls 4.904501392025509 m short and the station estimate is below
+          159.41 cm. Discretion requires snow agreement. The next eight have the
+          closest optimistic median bounds among the remaining sets with a valid
+          lift. Ties favor fewer lots, then tuple order. A bound can rule a site
+          out. It cannot prove a route exists. Sets can share a base or lots.
+        </p>
+        <select id="pick" aria-label="Footprint"></select>
+        <ul id="facts"></ul>
+        <a id="open">Open on map</a>
+        <details>
+          <summary>Seven direct distances from the survey marker</summary>
+          <ul id="travel"></ul>
+        </details>
+        <details>
+          <summary>Parcel hashes</summary>
+          <ul id="lots"></ul>
+        </details>
+      </section>
+      <section>
+        <h2>Every set accounted for</h2>
+        <p>
+          Full Hokkaido product pool · 1,371,845 tuples including earlier
+          exclusions and aliases · zero passes and zero road reviews
+        </p>
+        <ul id="totals"></ul>
+      </section>
+      <section>
+        <h2>This run · 79,648 revisited</h2>
+        <ul id="current"></ul>
+        <p>
+          Partial response and native gaps both mean unresolved. A gap in the
+          safety margin can remain even at 100% interior coverage. Lift corridor
+          misses also fall short on the return bound, so none qualify for road
+          review.
+        </p>
+      </section>
+      <h2>What the elevations show</h2>
+      <p>
+        All 359 GSI DEM1A tiles matched their historical hashes. 326 were
+        complete and 33 partial. We left all gaps open and repeated the
+        void-avoiding lift search on the 358 earlier gap sets. No missing cell
+        was filled.
+      </p>
+      <p>
+        For complete terrain, we allowed a return to end at any station in each
+        shared grid window, even outside the individual site. The 16 maximum
+        drops bound every actual return. A median below 145 m misses even the
+        sole vertical allowance. The cards also show a tested station
+        separately. No extra lot earns credit toward 3 ha.
+      </p>
+      <p>
+        留寿都村 restore · not run: gate closed. It requires 4 January 2027 JST,
+        72 hours after the last retry and confirmed reopening. The earliest
+        notice check is 5 January at 05:11:32.038 JST.
+      </p>
+      <a href="snowrecon_r177_plan.json.gz">Key inventory</a> ·
+      <a href="snowrecon_r177_ledger.json.gz">Full ledger</a> ·
+      <a href="snowrecon_r177.json">Measurements</a>
+      <p>
+        The 1,000 m road limit stands. Unresolved items are listed with the
+        sources tried.
+      </p>
+    </main>
+    <script type="module">
+      import { facts } from "./snowrecon_r177.js";
+      const d = await (await fetch("snowrecon_r177.json")).json(),
+        el = (id) => document.getElementById(id),
+        pick = el("pick");
+      el("summary").textContent =
+        "Of 79,648 sets revisited, " +
+        d.unresolved.toLocaleString("en-US") +
+        " remain unresolved. No new pass, road review or verified lead.";
+      function list(id, items) {
+        el(id).replaceChildren(
+          ...items.map((t) => {
+            const li = document.createElement("li");
+            li.textContent = t;
+            return li;
+          }),
+        );
+      }
+      list(
+        "totals",
+        Object.entries(d.pool).map(
+          ([k, n]) => k + " · " + n.toLocaleString("en-US"),
+        ),
+      );
+      list(
+        "current",
+        Object.entries(d.counts).map(
+          ([k, n]) => k + " · " + n.toLocaleString("en-US"),
+        ),
+      );
+      for (const x of d.rows)
+        pick.add(new Option(x.town + " · " + x.reason + " · " + x.id, x.id));
+      function show() {
+        const x =
+          d.rows.find((r) => r.id === location.hash.slice(1)) || d.rows[0];
+        pick.value = x.id;
+        list("facts", facts(x));
+        el("open").href = "index.html?plot=" + x.id + "#snowrecon-r177";
+        list(
+          "travel",
+          Object.entries(x.travel).map(
+            ([k, [n, v]]) => k + " · " + n + " · " + v + " km",
+          ),
+        );
+        list(
+          "lots",
+          x.members.map((m, i) => x.roles[i] + " · " + m),
+        );
+        document.body.dataset.ready = x.id;
+      }
+      pick.onchange = () => (location.hash = pick.value);
+      window.onhashchange = show;
+      show();
+    </script>
+  </body>
+</html>
