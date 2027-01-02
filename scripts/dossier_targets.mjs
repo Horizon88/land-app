@@ -95,11 +95,11 @@ for (const source of new Set(Object.values(read("dossiers/reports.json")))) {
           : 2;
     const keys = [];
     // Use the full dossier ID, never short survey-local codes as parcel aliases.
-    if (["us-front117", "us-mt-o19-native", "us-extension119", "us-eor120"].includes(source))
+    if (["us-front117", "us-mt-o19-native", "us-extension119", "us-eor120", "us-recovery121"].includes(source))
       keys.push(ref[1]);
     if (row.plot) keys.push(row.plot);
     if (
-      source !== "us-eor120" &&
+      !["us-eor120", "us-recovery121"].includes(source) &&
       parts.every(
         (x) => /^[A-Z0-9_-]{6,}$/.test(x.split("|").at(-1)) && /[0-9]/.test(x),
       )
